@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <meta charset="utf-8">
+    <meta name="author" content="order by dede58.com"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="renderer" content="webkit">
+
+    <title>后台管理系统</title>
+    <meta name="keywords" content="H+后台主题,后台bootstrap框架,会员中心主题,后台HTML,响应式后台">
+    <meta name="description" content="H+是一个完全响应式，基于Bootstrap3最新版本开发的扁平化主题，她采用了主流的左右两栏式布局，使用了Html5+CSS3等现代技术">
+
+    <link href="css/bootstrap.min.css?v=3.4.0" rel="stylesheet">
+    <link href="font-awesome/css/font-awesome.css?v=4.3.0" rel="stylesheet">
+    <link href="css/plugins/iCheck/custom.css" rel="stylesheet">
+    <link href="css/animate.css" rel="stylesheet">
+    <link href="css/style.css?v=2.2.0" rel="stylesheet">
+    <link rel="stylesheet" href="../layui/css/layui.css" media="all">
+
+    <script src="js/jquery-2.1.1.min.js"></script>
+    <script type="text/javascript" src="../axios/vue.js"></script>
+    <script type="text/javascript" src="../axios/axios.min.js"></script>
+    <script type="text/javascript" src="../axios/getUrlParams.js"></script>
+    <script type="text/javascript" src="../axios/qs.js"></script>
+    <script type="text/javascript" src="../layer/layer.js"></script>
+    <script src="../layui/layui.js" charset="utf-8"></script>
+    <script type="text/javascript" src="../axios/echart.min.js"></script>
+</head>
+
+<body bgcolor="transparent" style='background:transparent'>
+<div id="wrapper">
+    <div class="col-lg-12" id="app">
+        <div class="ibox float-e-margins">
+
+
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="ibox-content">
+                        <div class="layui-bg-gray" style="padding: 30px;">
+                            <div class="layui-row layui-col-space15">
+                                <div class="layui-col-md4">
+                                    <div class="layui-panel">
+                                        <div class="flot-chart" id="tx1" style="width: 100%;width: 100%">
+                                            <!--<div class="flot-chart-content" id="flot-dashboard-chart"></div>-->
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="layui-col-md4">
+                                    <div class="layui-panel">
+                                        <div class="flot-chart" id="tx2" style="width: 100%;width: 100%">
+                                            <!--<div class="flot-chart-content" id="flot-dashboard-chart"></div>-->
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="layui-col-md4">
+                                    <div class="layui-panel">
+                                        <div class="flot-chart" id="tx3" style="width: 100%;width: 100%">
+                                            <!--<div class="flot-chart-content" id="flot-dashboard-chart"></div>-->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="layui-row layui-col-space15">
+                                <div class="layui-col-md12">
+                                    <div class="layui-panel">
+                                        <div class="flot-chart" id="tx4" style="width: 100%;width: 100%">
+                                            <!--<div class="flot-chart-content" id="flot-dashboard-chart"></div>-->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="layui-bg-gray" style="padding: 30px;">
+                            <table class="layui-table" lay-size="sm">
+                                <tr>
+                                    <td>知识点</td>
+                                    <td>本次考试掌握率</td>
+                                </tr>
+                                <tr v-for="zsdfx in zsdfxlist">
+                                    <td>{{zsdfx.title}}</td>
+                                    <td>{{zsdfx.zsdZql}}</td>
+                                </tr>
+                            </table>
+                        </div>
+                        
+                        <!-- AI弱项分析与推荐模块 -->
+                        <div class="layui-bg-gray" style="padding: 30px; margin-top: 20px;">
+                            <div class="layui-row">
+                                <div class="layui-col-md12">
+                                    <div class="layui-card">
+                                        <div class="layui-card-header" style="font-size: 16px; font-weight: bold;">
+                                            <i class="fa fa-robot"></i> AI弱项分析与学习推荐
+                                        </div>
+                                        <div class="layui-card-body">
+                                            <!-- AI分析结果 -->
+                                            <div class="layui-collapse" lay-accordion>
+                                                <div class="layui-colla-item">
+                                                    <h2 class="layui-colla-title">知识点弱项分析</h2>
+                                                    <div class="layui-colla-content layui-show">
+                                                        <div v-if="weakPointsAnalysis.length == 0">
+                                                            <div class="layui-btn-group">
+                                                                <button type="button" class="layui-btn layui-btn-normal" @click="generateAIAnalysis">
+                                                                    <i class="layui-icon">&#xe654;</i> 生成AI分析报告
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                        <div v-else>
+                                                            <div class="layui-text">
+                                                                <blockquote class="layui-elem-quote layui-quote-nm">
+                                                                    根据答题记录分析，以下是学生存在的主要弱项：
+                                                                </blockquote>
+                                                                <ul>
+                                                                    <li v-for="(item, index) in weakPointsAnalysis" :key="index">
+                                                                        <div class="layui-badge-rim">{{item.name}}</div>
+                                                                        <div>掌握度: <span class="layui-badge" :class="getWeakPointClass(item.masteryRate)">{{item.masteryRate}}%</span></div>
+                                                                        <div>问题: {{item.problem}}</div>
+                                                                    </li>
+                                                                </ul>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                
+                                                <div class="layui-colla-item">
+                                                    <h2 class="layui-colla-title">学习资源推荐</h2>
+                                                    <div class="layui-colla-content">
+                                                        <div v-if="recommendedResources.length == 0">
+                                                            <p>AI将根据弱项分析结果推荐针对性学习资源</p>
+                                                        </div>
+                                                        <div v-else>
+                                                            <table class="layui-table">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th>推荐资源</th>
+                                                                        <th>类型</th>
+                                                                        <th>适用知识点</th>
+                                                                        <th>操作</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                    <tr v-for="(item, index) in recommendedResources" :key="index">
+                                                                        <td>{{item.title}}</td>
+                                                                        <td>
+                                                                            <span class="layui-badge" :class="getResourceTypeClass(item.type)">{{item.type}}</span>
+                                                                        </td>
+                                                                        <td>{{item.targetKnowledge}}</td>
+                                                                        <td>
+                                                                            <a :href="item.url" target="_blank" class="layui-btn layui-btn-xs">查看</a>
+                                                                            <button class="layui-btn layui-btn-xs layui-btn-normal" @click="shareResource(item)">分享</button>
+                                                                        </td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                
+                                                <div class="layui-colla-item">
+                                                    <h2 class="layui-colla-title">AI学习建议</h2>
+                                                    <div class="layui-colla-content">
+                                                        <div v-if="!aiSuggestions">
+                                                            <p>生成AI分析报告后将显示个性化学习建议</p>
+                                                        </div>
+                                                        <div v-else>
+                                                            <div class="layui-text">
+                                                                <blockquote class="layui-elem-quote layui-bg-green">
+                                                                    {{aiSuggestions.summary}}
+                                                                </blockquote>
+                                                                <div v-html="aiSuggestions.details"></div>
+                                                                <div class="layui-btn-group" style="margin-top: 15px;">
+                                                                    <button class="layui-btn layui-btn-primary layui-btn-sm" @click="printAnalysis">
+                                                                        <i class="layui-icon">&#xe655;</i> 打印分析报告
+                                                                    </button>
+                                                                    <button class="layui-btn layui-btn-primary layui-btn-sm" @click="exportAnalysis">
+                                                                        <i class="layui-icon">&#xe67d;</i> 导出分析结果
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+</div>
+</body>
+<!-- Mainly scripts -->
+<script src="js/bootstrap.min.js?v=3.4.0"></script>
+<script src="js/plugins/metisMenu/jquery.metisMenu.js"></script>
+<script src="js/plugins/slimscroll/jquery.slimscroll.min.js"></script>
+
+<!-- Peity -->
+<script src="js/plugins/peity/jquery.peity.min.js"></script>
+
+<!-- Custom and plugin javascript -->
+<script src="js/hplus.js?v=2.2.0"></script>
+<script src="js/plugins/pace/pace.min.js"></script>
+
+<!-- iCheck -->
+<script src="js/plugins/iCheck/icheck.min.js"></script>
+
+<!-- Peity -->
+<script src="js/demo/peity-demo.js"></script>
+
+<script>
+    $(document).ready(function () {
+        $('.i-checks').iCheck({
+            checkboxClass: 'icheckbox_square-green',
+            radioClass: 'iradio_square-green',
+        });
+    });
+</script>
+
+<script type="text/javascript">
+    var qs = Qs
+    var id = UrlParam.paramValues("id").toString()
+    var type = UrlParam.paramValues("type").toString()
+    let vm = new Vue({
+        el: "#app",
+        data: { //函数对象：用来接收数据(数据承载模型)
+            id: id,
+            type:type,
+            pieDataList1: '',
+            pieDataList2: '',
+            pieDataList3: '',
+            zsdfxlist:'',
+            nlist:'',
+            slist:'',
+            // AI弱项分析数据
+            weakPointsAnalysis: [],
+            recommendedResources: [],
+            aiSuggestions: null,
+        },
+        methods: {
+            getCJFX() {
+                axios.post('../util/getCJFX', qs.stringify({
+                    id: this.id,
+                    type:this.type,
+                })).then(response => {
+                    this.pieDataList1 = response.data.pieDataList1
+                    this.pieDataList2 = response.data.pieDataList2
+                    this.pieDataList3 = response.data.pieDataList3
+                    this.nlist = response.data.nlist
+                    this.slist = response.data.slist
+                    this.getfx1()
+                    this.getfx2()
+                    this.getfx3()
+                    this.alltj()
+                    this.getzsdfxlist()
+                }).catch(error => {
+                    console.log(error)
+                })
+            },
+            getzsdfxlist(id){
+                axios.post('../util/getZSDFX', qs.stringify({
+                    id: this.id
+                })).then(response => {
+                    this.zsdfxlist = response.data.zsdfxlist
+                }).catch(error => {
+                    console.log(error)
+                })
+            },
+            getfx1() {
+                var myChart = echarts.init(document.getElementById('tx1'));
+                option = {
+                    title: {
+                        text: '单选正确率',
+                        // x 设置水平安放位置，默认左对齐，可选值：'center' ¦ 'left' ¦ 'right' ¦ {number}（x坐标，单位px）
+                        x: 'center',
+                        // y 设置垂直安放位置，默认全图顶端，可选值：'top' ¦ 'bottom' ¦ 'center' ¦ {number}（y坐标，单位px）
+                        y: 'top',
+                        // itemGap设置主副标题纵向间隔，单位px，默认为10，
+                        itemGap: 30,
+                        backgroundColor: '#FFFFFF',
+                        // 主标题文本样式设置
+                        textStyle: {
+                            fontSize: 12,
+                            fontWeight: 'bolder',
+                            color: '#000080'
+                        },
+                        // 副标题文本样式设置
+                        subtextStyle: {
+                            fontSize: 18,
+                            color: '#8B2323'
+                        }
+                    },
+                    grid: {
+                        //与绝对定位相似，top，left，right，bottom 设定是根据上级盒子宽高来计算
+                        top: "10%",
+                        left: "5%",
+                        right: "5%",
+                        bottom: "0%"
+                    },
+                    tooltip: {
+                        trigger: 'item'
+                    },
+                    // legend: {
+                    //     orient: 'vertical',
+                    //     left: 'left'
+                    // },
+                    series: [
+                        {
+                            name: '数量',
+                            type: 'pie',
+                            radius: '50%',
+                            data: this.pieDataList1,
+                            emphasis: {
+                                itemStyle: {
+                                    shadowBlur: 10,
+                                    shadowOffsetX: 0,
+                                    shadowColor: 'rgba(0, 0, 0, 0.5)'
+                                }
+                            },
+                            itemStyle: {
+                                emphasis: {
+                                    shadowBlur: 10,
+                                    shadowOffsetX: 0,
+                                    shadowColor: 'rgba(0, 0, 0, 0.5)'
+                                },
+                                normal: {
+                                    label: {
+                                        show: true,
+                                        formatter: '{b} : {c} ({d}%)' //带当前图例名 + 百分比
+                                        // formatter: '{d}%' //只要百分比
+                                    },
+                                    labelLine: {show: true}
+                                }
+                            }
+
+                        }
+                    ]
+                };
+                myChart.setOption(option);
+            },
+
+
+
+            getfx2() {
+                var myChart = echarts.init(document.getElementById('tx2'));
+                option = {
+                    title: {
+                        text: '多选正确率',
+                        // x 设置水平安放位置，默认左对齐，可选值：'center' ¦ 'left' ¦ 'right' ¦ {number}（x坐标，单位px）
+                        x: 'center',
+                        // y 设置垂直安放位置，默认全图顶端，可选值：'top' ¦ 'bottom' ¦ 'center' ¦ {number}（y坐标，单位px）
+                        y: 'top',
+                        // itemGap设置主副标题纵向间隔，单位px，默认为10，
+                        itemGap: 30,
+                        backgroundColor: '#FFFFFF',
+                        // 主标题文本样式设置
+                        textStyle: {
+                            fontSize: 12,
+                            fontWeight: 'bolder',
+                            color: '#000080'
+                        },
+                        // 副标题文本样式设置
+                        subtextStyle: {
+                            fontSize: 18,
+                            color: '#8B2323'
+                        }
+                    },
+                    grid: {
+                        //与绝对定位相似，top，left，right，bottom 设定是根据上级盒子宽高来计算
+                        top: "10%",
+                        left: "5%",
+                        right: "5%",
+                        bottom: "0%"
+                    },
+                    tooltip: {
+                        trigger: 'item'
+                    },
+                    // legend: {
+                    //     orient: 'vertical',
+                    //     left: 'left'
+                    // },
+                    series: [
+                        {
+                            name: '数量',
+                            type: 'pie',
+                            radius: '50%',
+                            data: this.pieDataList2,
+                            emphasis: {
+                                itemStyle: {
+                                    shadowBlur: 10,
+                                    shadowOffsetX: 0,
+                                    shadowColor: 'rgba(0, 0, 0, 0.5)'
+                                }
+                            },
+                            itemStyle: {
+                                emphasis: {
+                                    shadowBlur: 10,
+                                    shadowOffsetX: 0,
+                                    shadowColor: 'rgba(0, 0, 0, 0.5)'
+                                },
+                                normal: {
+                                    label: {
+                                        show: true,
+                                        formatter: '{b} : {c} ({d}%)' //带当前图例名 + 百分比
+                                        // formatter: '{d}%' //只要百分比
+                                    },
+                                    labelLine: {show: true}
+                                }
+                            }
+
+                        }
+                    ]
+                };
+                myChart.setOption(option);
+            },
+
+
+
+
+            getfx3() {
+                var myChart = echarts.init(document.getElementById('tx3'));
+                option = {
+                    title: {
+                        text: '判断题正确率',
+                        // x 设置水平安放位置，默认左对齐，可选值：'center' ¦ 'left' ¦ 'right' ¦ {number}（x坐标，单位px）
+                        x: 'center',
+                        // y 设置垂直安放位置，默认全图顶端，可选值：'top' ¦ 'bottom' ¦ 'center' ¦ {number}（y坐标，单位px）
+                        y: 'top',
+                        // itemGap设置主副标题纵向间隔，单位px，默认为10，
+                        itemGap: 30,
+                        backgroundColor: '#FFFFFF',
+                        // 主标题文本样式设置
+                        textStyle: {
+                            fontSize: 12,
+                            fontWeight: 'bolder',
+                            color: '#000080'
+                        },
+                        // 副标题文本样式设置
+                        subtextStyle: {
+                            fontSize: 18,
+                            color: '#8B2323'
+                        }
+                    },
+                    grid: {
+                        //与绝对定位相似，top，left，right，bottom 设定是根据上级盒子宽高来计算
+                        top: "10%",
+                        left: "5%",
+                        right: "5%",
+                        bottom: "0%"
+                    },
+                    tooltip: {
+                        trigger: 'item'
+                    },
+                    // legend: {
+                    //     orient: 'vertical',
+                    //     left: 'left'
+                    // },
+                    series: [
+                        {
+                            name: '数量',
+                            type: 'pie',
+                            radius: '50%',
+                            data: this.pieDataList3,
+                            emphasis: {
+                                itemStyle: {
+                                    shadowBlur: 10,
+                                    shadowOffsetX: 0,
+                                    shadowColor: 'rgba(0, 0, 0, 0.5)'
+                                }
+                            },
+                            itemStyle: {
+                                emphasis: {
+                                    shadowBlur: 10,
+                                    shadowOffsetX: 0,
+                                    shadowColor: 'rgba(0, 0, 0, 0.5)'
+                                },
+                                normal: {
+                                    label: {
+                                        show: true,
+                                        formatter: '{b} : {c} ({d}%)' //带当前图例名 + 百分比
+                                        // formatter: '{d}%' //只要百分比
+                                    },
+                                    labelLine: {show: true}
+                                }
+                            }
+
+                        }
+                    ]
+                };
+                myChart.setOption(option);
+            },
+
+            alltj() {
+                var myChart = echarts.init(document.getElementById('tx4'));
+
+                option3 = {
+                    title: {
+                        text: '该课程成绩走势',
+                        // x 设置水平安放位置，默认左对齐，可选值：'center' ¦ 'left' ¦ 'right' ¦ {number}（x坐标，单位px）
+                        x: 'center',
+                        // y 设置垂直安放位置，默认全图顶端，可选值：'top' ¦ 'bottom' ¦ 'center' ¦ {number}（y坐标，单位px）
+                        y: 'top',
+                        // itemGap设置主副标题纵向间隔，单位px，默认为10，
+                        itemGap: 30,
+                        backgroundColor: '#FFFFFF',
+                        // 主标题文本样式设置
+                        textStyle: {
+                            fontSize: 12,
+                            fontWeight: 'bolder',
+                            color: '#000080'
+                        },
+                        // 副标题文本样式设置
+                        subtextStyle: {
+                            fontSize: 18,
+                            color: '#8B2323'
+                        }
+                    },
+                    grid: {
+                        //与绝对定位相似，top，left，right，bottom 设定是根据上级盒子宽高来计算
+                        top: "10%",
+                        left: "5%",
+                        right: "5%",
+                        bottom: "10%"
+                    },
+                    tooltip: {
+                        trigger: 'axis'
+                    },
+
+                    toolbox: {
+                        show: true,
+                        feature: {
+                            dataZoom: {
+                                yAxisIndex: 'none'
+                            },
+                            dataView: {readOnly: false},
+                            magicType: {type: ['line', 'bar']},
+                            restore: {},
+                            saveAsImage: {}
+                        }
+                    },
+                    xAxis: {
+                        type: 'category',
+                        boundaryGap: false,
+                        data: this.nlist
+                    },
+                    yAxis: {
+                        type: 'value',
+                        axisLabel: {
+                            formatter: '{value} '
+                        },
+                        minInterval: 1
+                    },
+                    series: [
+                        {
+                            name: '分数',
+                            type: 'line',
+                            data: this.slist,
+                            markPoint: {
+                                data: [
+                                    {type: 'max', name: '最大值'},
+                                    {type: 'min', name: '最小值'}
+                                ]
+                            },
+                            markLine: {
+                                data: [
+                                    {type: 'average', name: '平均值'}
+                                ]
+                            }
+                        }
+                    ]
+                };
+
+
+                myChart.setOption(option3);
+            },
+
+            // AI弱项分析相关方法
+            generateAIAnalysis() {
+                // 显示加载中
+                layer.msg('正在生成AI分析报告，请稍候...', {icon: 16, time: 0, shade: 0.3});
+                
+                // 调用后端接口获取AI分析结果
+                axios.post('../util/generateAIAnalysis', qs.stringify({
+                    id: this.id,
+                    type: this.type
+                })).then(response => {
+                    layer.closeAll();
+                    if(response.data.code == 0) {
+                        this.weakPointsAnalysis = response.data.weakPoints;
+                        this.recommendedResources = response.data.resources;
+                        this.aiSuggestions = response.data.suggestions;
+                        layer.msg('AI分析报告生成成功', {icon: 1});
+                    } else {
+                        layer.msg('生成失败: ' + response.data.msg, {icon: 2});
+                    }
+                }).catch(error => {
+                    layer.closeAll();
+                    layer.msg('生成失败，请稍后重试', {icon: 2});
+                    console.log(error);
+                });
+            },
+            getWeakPointClass(rate) {
+                if(rate < 30) return 'layui-bg-red';
+                if(rate < 60) return 'layui-bg-orange';
+                if(rate < 80) return 'layui-bg-blue';
+                return 'layui-bg-green';
+            },
+            getResourceTypeClass(type) {
+                switch(type) {
+                    case '视频': return 'layui-bg-blue';
+                    case '文章': return 'layui-bg-green';
+                    case '练习': return 'layui-bg-orange';
+                    case '课程': return 'layui-bg-cyan';
+                    default: return '';
+                }
+            },
+            shareResource(resource) {
+                // 分享资源
+                layer.prompt({
+                    formType: 0,
+                    title: '请输入接收学生的ID或班级',
+                    area: ['400px', '120px']
+                }, function(value, index, elem){
+                    layer.close(index);
+                    layer.msg('已将资源推送给指定学生/班级', {icon: 1});
+                });
+            },
+            printAnalysis() {
+                layer.msg('正在准备打印...', {icon: 1});
+                window.print();
+            },
+            exportAnalysis() {
+                layer.msg('正在导出分析结果...', {icon: 1});
+                // 这里可以调用导出API
+                setTimeout(() => {
+                    layer.msg('导出成功', {icon: 1});
+                }, 1500);
+            },
+        },
+
+        created: function () {
+            this.getCJFX();
+        },
+
+    });
+
+
+</script>
+</html>

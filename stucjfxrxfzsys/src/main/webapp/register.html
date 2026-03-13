@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta name="keywords" content="基于deepseek的弱项分析" />
+    <meta name="description" content="基于deepseek的弱项分析" />
+    <title>基于deepseek的弱项分析</title>
+    <link rel="stylesheet" type="text/css" href="css/style.css" />
+    <link rel="stylesheet" type="text/css" href="css/popup.css" />
+
+    <link rel="stylesheet" href="layui/css/layui.css">
+
+    <script src="admin/js/jquery-2.1.1.min.js"></script>
+    <script type="text/javascript" src="axios/vue.js"></script>
+    <script type="text/javascript" src="axios/axios.min.js"></script>
+    <script type="text/javascript" src="axios/qs.js"></script>
+    <script type="text/javascript" src="axios/getUrlParams.js"></script>
+    <script type="text/javascript" src="layer/layer.js"></script>
+    <script src="layui/layui.js" charset="utf-8"></script>
+</head>
+
+<body>
+    <div id="indexheader"></div>
+
+    <div id="app">
+        <!--inside content start-->
+        <div class="inside_wrap">
+            <div class="inside_con">
+                <div class="adr">
+                    <a href="index.html">首页</a>&nbsp;>&nbsp;用户注册
+                </div>
+
+                <div class="register_box">
+                    <div class="tc_login">
+                        <div class="login_register fl">
+                            <form method="POST" name="form_register" target="_top">
+                                <div align="center">
+                                    <span class="error">请务必填写所有选项</span>
+                                    <i class="icon-mobile-phone"></i>
+                                    <input type="text" name="uname" id="uname" v-model="uname" @blur="checkUsername()"
+                                        required="required" placeholder="请输入用户名" autocomplete="off" class="input_yh">
+                                    <input type="password" name="upass" id="upass" v-model="upass" required="required"
+                                        placeholder="请输入密码" autocomplete="off" class="input_mm">
+                                    <input type="password" name="upass1" id="upass1" v-model="upass1"
+                                        required="required" placeholder="请确认密码" autocomplete="off" class="input_mm">
+                                    <input type="text" name="tname" id="tname" v-model="tname" required="required"
+                                        placeholder="请输入姓名" autocomplete="off">
+                                    <select name="sex" id="sex" v-model="sex" class="input_select">
+                                        <option value="">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;请选择性别</option>
+                                        <option value="男">男</option>
+                                        <option value="女">女</option>
+                                    </select>
+                                    <input type="text" name="tel" id="tel" v-model="tel" required="required"
+                                        placeholder="请输入电话" autocomplete="off">
+                                    <select name="majorsid" id="majorsid" v-model="majorsid" class="input_select">
+                                        <option value="">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;请选择专业</option>
+                                        <option v-for="majors in majorslist" :value="majors.id">{{majors.name}}</option>
+                                    </select>
+                                    <input type="text" name="classname" id="classname" v-model="classname"
+                                        required="required" placeholder="请输入专业名" autocomplete="off">
+                                    <input type="email" name="email" id="email" v-model="email" required="required"
+                                        placeholder="请输入邮箱" autocomplete="off">
+
+                                    <div
+                                        style="display: flex; align-items: center; justify-content: center; margin-top: 15px;">
+                                        <input type="text" id="reg_yzm" name="reg_yzm" v-model="reg_yzm"
+                                            required="required" placeholder="验证码" autocomplete="off"
+                                            style="width: 270px; text-align: left; margin: 0 10px 0 0;">
+                                        <canvas id="canvas2" onclick="dj2()"
+                                            style="width:100px; height: 46px; border: 1px solid #ccc; border-radius: 5px; cursor: pointer;"></canvas>
+                                    </div>
+                                </div>
+                                <div align="center">
+                                    <input type="button" class="button" title="Sign In" @click="reg()" value="注册">
+                                </div>
+                        </div>
+                        <div class="l_img fl">
+                            <img src="images/sj.jpg" />
+                        </div>
+                        <div class="clear"></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+
+    </div>
+    <div id="indexfooter"></div>
+
+    <script src="js/jquery-1.11.0.min.js" type="text/javascript"></script>
+    <script src="js/jquery.SuperSlide.2.1.js" type="text/javascript"></script>
+    <script src="js/common.js"></script>
+    <script type="text/javascript">
+        jQuery(".banner").slide({
+            titCell: ".hd ul",
+            mainCell: ".bd ul",
+            effect: "fold",
+            autoPlay: true,
+            autoPage: true,
+            trigger: "click"
+        });
+        jQuery(".notice").slide({ mainCell: ".bd ul", autoPage: true, effect: "top", autoPlay: true, vis: 1 });
+        jQuery(".schoolmate .b_wrap").slide({
+            titCell: ".hd ul",
+            mainCell: ".bd ul",
+            autoPage: true,
+            effect: "left",
+            autoPlay: true,
+            vis: 5,
+            trigger: "click"
+        });
+    </script>
+    <style>
+        .copyrights {
+            text-indent: -9999px;
+            height: 0;
+            line-height: 0;
+            font-size: 0;
+            overflow: hidden;
+        }
+    </style>
+    <div class="copyrights">
+        Collect from <a href="http://www.cssmoban.com/" title="网站模板">模板之家</a>
+        <a href="https://www.chazidian.com/" title="查字典">查字典</a>
+    </div>
+</body>
+
+<script>
+    var qs = Qs
+    let vm = new Vue({
+        el: "#app",
+        data: { //函数对象：用来接收数据(数据承载模型)
+            uname: '',
+            upass: '',
+            upass1: '',
+            tname: '',
+            sex: '',
+            tel: '',
+            email: '',
+            majorsid: '',
+            classname: '',
+
+            reg_yzm: '',
+            majorslist: [],
+            checkboxData: []
+        },
+        methods: {
+            checkUsername() {
+                if (this.uname == "") {
+                    return false;
+                }
+                axios.post('member/checkMembername', qs.stringify({
+                    uname: this.uname,
+                    delstatus: 0,
+                })).then(response => {
+                    if (response.data.data == 400) {
+                        layer.msg("已存在的用户名", { icon: 5, offset: '300px' })
+                        this.uname = ""
+                    }
+                }).catch(error => {
+                    console.log(error)
+                })
+            },
+            reg() {
+                var validationStr = /^(?=.*[0-9])(?=.*[a-zA-Z])(.{9,})$/;
+                var reg_tel = /^(13[0-9]|14[01456879]|15[0-35-9]|16[2567]|17[0-8]|18[0-9]|19[0-35-9])\d{8}$/;
+                var emailReg = /^\w{3,}(\.\w+)*@[A-z0-9]+(\.[A-z]{2,5}){1,2}$/;
+                var code = show_num.join("");
+                if (this.uname == "") {
+                    layer.msg("用户名不能为空", { icon: 5, offset: '300px' })
+                    return false;
+                }
+                if (!validationStr.test(this.upass)) {
+                    layer.msg("密码格式不正确,同时包含字母和数据的9位字符", { icon: 5, offset: '300px' })
+                    return false;
+                }
+                if (!validationStr.test(this.upass1)) {
+                    layer.msg("重复密码格式不正确,同时包含字母和数据的9位字符", { icon: 5, offset: '300px' })
+                    return false;
+                }
+                if (this.upass != this.upass1) {
+                    layer.msg("两次密码不一致", { icon: 5, offset: '300px' })
+                    return false;
+                }
+                if (this.tname == "") {
+                    layer.msg("姓名不能为空", { icon: 5, offset: '300px' })
+                    return false;
+                }
+                if (this.sex == "") {
+                    layer.msg("性别不能为空", { icon: 5, offset: '300px' })
+                    return false;
+                }
+                if (!reg_tel.test(this.tel)) {
+                    layer.msg("电话号码格式不正确", { icon: 5, offset: '300px' })
+                    return false;
+                }
+                // if (!emailReg.test(this.email)) {
+                //     layer.msg("邮箱格式不正确", {icon: 5, offset: '300px'})
+                //     return false;
+                // }
+                // if (this.majorsid == "") {
+                //     layer.msg("专业不能为空", {icon: 5, offset: '300px'})
+                //     return false;
+                // }
+                // if (this.classname == "") {
+                //     layer.msg("专业名不能为空", {icon: 5, offset: '300px'})
+                //     return false;
+                // }
+                if (this.reg_yzm == "") {
+                    layer.msg("验证码不得为空", { icon: 5, offset: '300px' })
+                    return false;
+                } else if (this.reg_yzm.toLocaleLowerCase() != code) {
+                    layer.msg("验证码不正确", { icon: 5, offset: '300px' })
+                    return false;
+                }
+
+                axios.post('member/insert', qs.stringify({
+                    uname: this.uname,
+                    upass: this.upass,
+                    tname: this.tname,
+                    sex: this.sex,
+                    tel: this.tel,
+                    email: this.email,
+                    // majorsid: this.majorsid,
+                    classname: this.classname,
+                    filename: 'nopic.jpg',
+                    delstatus: 0
+                })).then(response => {
+                    layer.msg('注册成功,请登录!', { icon: 6, offset: '300px' })
+                    this.uname = ''
+                    this.upass = ''
+                    this.upass1 = ''
+                    this.tname = ''
+                    this.sex = ''
+                    this.tel = ''
+                    this.email = ''
+                    // this.majorsid = ''
+                    this.classname = ''
+                    this.reg_yzm = ''
+                }).catch(error => {
+                    console.log(error)
+                })
+            },
+            getmajorslist: function () {
+                axios.post('majors/selectAll', qs.stringify({})).then(res => {
+                    this.majorslist = res.data.data
+                }).catch(error => {
+                    console.log(error)
+                })
+            },
+
+
+        },
+
+        created: function () {
+            this.getmajorslist()
+
+        },
+    });
+
+
+    var show_num = [];
+
+    draw2(show_num);
+
+    function dj2() {
+        draw2(show_num);
+    }
+
+
+    function draw2(show_num) {
+        var canvas_width = 100;//document.getElementById('canvas').clientWidth;
+        var canvas_height = 50;//document.getElementById('canvas').clientHeight;
+        var canvas = document.getElementById("canvas2"); //获取到canvas的对象，演员
+        var context = canvas.getContext("2d"); //获取到canvas画图的环境，演员表演的舞台
+        canvas.width = canvas_width;
+        canvas.height = canvas_height;
+        var sCode =
+            "1,2,3,4,5,6,7,8,9,0,q,w,e,r,t,y,u,i,o,p,a,s,d,f,g,h,j,k,l,z,x,c,v,b,n,m";
+        var aCode = sCode.split(",");
+        var aLength = aCode.length; //获取到数组的长度
+
+        for (var i = 0; i <= 3; i++) {
+            var j = Math.floor(Math.random() * aLength); //获取到随机的索引值
+            var deg = Math.random() * 30 * Math.PI / 180; //产生0~30之间的随机弧度
+            var txt = aCode[j]; //得到随机的一个内容
+            show_num[i] = txt;
+            var x = 10 + i * 20; //文字在canvas上的x坐标
+            var y = 20 + Math.random() * 8; //文字在canvas上的y坐标
+            context.font = "bold 23px 微软雅黑";
+
+            context.translate(x, y);
+            context.rotate(deg);
+
+            context.fillStyle = randomColor();
+            context.fillText(txt, 0, 0);
+            context.rotate(-deg);
+            context.translate(-x, -y);
+        }
+        for (var i = 0; i <= 5; i++) { //验证码上显示线条
+            context.strokeStyle = randomColor();
+            context.beginPath();
+            context.moveTo(Math.random() * canvas_width, Math.random() * canvas_height);
+            context.lineTo(Math.random() * canvas_width, Math.random() * canvas_height);
+            context.stroke();
+        }
+        for (var i = 0; i <= 30; i++) { //验证码上显示小点
+            context.strokeStyle = randomColor();
+            context.beginPath();
+            var x = Math.random() * canvas_width;
+            var y = Math.random() * canvas_height;
+            context.moveTo(x, y);
+            context.lineTo(x + 1, y + 1);
+            context.stroke();
+        }
+    }
+
+    function randomColor() { //得到随机的颜色值
+        var r = Math.floor(Math.random() * 256);
+        var g = Math.floor(Math.random() * 256);
+        var b = Math.floor(Math.random() * 256);
+        return "rgb(" + r + "," + g + "," + b + ")";
+    }
+
+    window.onload = function () {
+        $("#indexheader").load("header.html")
+        $("#indexfooter").load("footer.html")
+    }
+</script>
+
+</html>

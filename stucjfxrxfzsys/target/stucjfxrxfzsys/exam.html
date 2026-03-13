@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta name="keywords" content="基于deepseek的弱项分析" />
+    <meta name="description" content="基于deepseek的弱项分析" />
+    <title>基于deepseek的弱项分析</title>
+    <link rel="stylesheet" type="text/css" href="css/style.css" />
+    <link rel="stylesheet" type="text/css" href="css/popup.css" />
+
+    <link rel="stylesheet" href="layui/css/layui.css">
+    <link rel="stylesheet" href="el/element_ui.css">
+
+    <script type="text/javascript" src="axios/jquery-1.4.4.min.js"></script>
+    <!--<script src="admin/js/jquery-2.1.1.min.js"></script>-->
+    <script type="text/javascript" src="axios/vue.js"></script>
+    <script type="text/javascript" src="axios/axios.min.js"></script>
+    <script type="text/javascript" src="axios/qs.js"></script>
+    <script type="text/javascript" src="axios/getUrlParams.js"></script>
+    <script type="text/javascript" src="layer/layer.js"></script>
+    <script src="layui/layui.js" charset="utf-8"></script>
+    <script src="el/element_ui.js" charset="utf-8"></script>
+
+
+    <script type="text/javascript" src="axios/jquery.jqprint-0.3.js"></script>
+
+    <link rel="stylesheet" href="kindeditor/themes/default/default.css" />
+    <link rel="stylesheet" href="kindeditor/plugins/code/prettify.css" />
+    <script charset="utf-8" src="kindeditor/plugins/code/prettify.js"></script>
+    <script charset="utf-8" src="kindeditor/kindeditor-all.js"></script>
+    <script charset="utf-8" src="kindeditor/lang/zh-CN.js"></script>
+    <script>
+        KindEditor.ready(function (K) {
+            window.editor = K.create('#editor_id');
+        });
+    </script>
+    <script>
+        KindEditor.ready(function (K) {
+            K.create('textarea[name="content"]', {
+                uploadJson: 'kindeditor/jsp/upload_json.jsp',
+                fileManagerJson: 'kindeditor/jsp/file_manager_json.jsp',
+                allowFileManager: true,
+                allowImageUpload: true,
+                autoHeightMode: true,
+                afterCreate: function () {
+                    this.loadPlugin('autoheight');
+                },
+                afterBlur: function () {
+                    this.sync();
+                }  //Kindeditor下获取文本框信息
+            });
+        });
+    </script>
+    <!--    <script src="https://printjs-4de6.kxcdn.com/print.min.js"></script>-->
+    <!--    <link rel="stylesheet" href="https://printjs-4de6.kxcdn.com/print.min.css">-->
+</head>
+
+<body>
+    <div id="indexheader"></div>
+
+    <div id="app">
+        <!--inside content start-->
+        <div class="inside_wrap">
+            <div class="inside_con">
+                <div class="adr">
+                    <a href="index.html">首页</a>&nbsp;>&nbsp;考试中
+                </div>
+
+                <div class="inside_box">
+                    <div class="public_wrap">
+                        <div class="public_box_big" id="pdiv">
+                            <!--startprint-->
+                            <Div id="myElementId">
+                                <div style="padding: 20px; background-color: #F2F2F2;">
+                                    <div class="layui-row layui-col-space15">
+                                        <div class="layui-col-md12">
+                                            <div class="layui-card">
+                                                <div class="layui-card-body">
+                                                    <h3>{{papers.paperTitle}}</h3>
+                                                    课程：《{{papers.courses.name}}》&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                                    总分：{{papers.totalScore}}分&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                                    考试时长：{{papers.examMinute}}分钟&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                                    <button class="layui-btn layui-btn-xs layui-border-blue"
+                                                        id="printButton">打印
+                                                    </button>
+                                                    <!--<a href="javascript:;" class="layui-btn layui-btn-xs layui-border-blue"-->
+                                                    <!--@click="dayin()"><i class="layui-icon">&#xe66d;</i>打印</a>-->
+                                                    <br />
+                                                    <div id="time" style="color: red;"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
+                                    <legend>单选题({{papers.singleList.length}}道)</legend>
+                                </fieldset>
+
+                                <div style="padding: 20px; background-color: #F2F2F2;"
+                                    v-for="detail in papers.singleList">
+                                    <div class="layui-row layui-col-space15">
+                                        <div class="layui-col-md12">
+                                            <div class="layui-card">
+                                                <div class="layui-card-header"><b>{{detail.qno}}.
+                                                        {{detail.questions.title
+                                                        }}</b> &nbsp;&nbsp;({{detail.questions.score}}分)&nbsp;&nbsp;
+                                                </div>
+                                                <div class="layui-card-body">
+                                                    <table class="layui-table" lay-size="sm" lay-skin="nob">
+                                                        <tbody>
+                                                            <tr>
+                                                                <td style="width: 30px">
+                                                                    <el-radio
+                                                                        v-for="questionDetail in detail.questions.questionsDetailList"
+                                                                        v-model="resultQuestion['resultQuestion'+detail.questions.id]"
+                                                                        :data-field="['resultQuestion'+detail.questions.id]"
+                                                                        :label="questionDetail.options"><span>
+                                                                            {{questionDetail.options}}.
+                                                                            {{questionDetail.content}}</span>
+                                                                    </el-radio>
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+
+                                                    <br />
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
+                                    <legend>多选题({{papers.multipleList.length}}道)</legend>
+                                </fieldset>
+
+                                <div style="padding: 20px; background-color: #F2F2F2;"
+                                    v-for="(detail,i) in papers.multipleList">
+                                    <div class="layui-row layui-col-space15">
+                                        <div class="layui-col-md12">
+                                            <div class="layui-card">
+                                                <div class="layui-card-header"><b>{{detail.qno}}.
+                                                        {{detail.questions.title
+                                                        }}</b> &nbsp;&nbsp;({{detail.questions.score}}分)&nbsp;&nbsp;
+                                                </div>
+                                                <div class="layui-card-body">
+                                                    <table class="layui-table" lay-size="sm" lay-skin="nob">
+                                                        <tbody>
+
+                                                            <tr>
+                                                                <td style="width: 300px">
+
+                                                                    <!--<template>-->
+                                                                    <!--<el-checkbox-group v-model="resultQuestion['resultQuestion'+detail.questions.id]">-->
+                                                                    <!--<el-checkbox label="复选框 A"></el-checkbox>-->
+                                                                    <!--</el-checkbox-group>-->
+                                                                    <!--</template>-->
+
+                                                                    <template>
+                                                                        <el-checkbox-group
+                                                                            v-model="resultQuestion['resultQuestion'+detail.questions.id]">
+                                                                            <el-checkbox
+                                                                                v-for="(questionDetail,index) in detail.questions.questionsDetailList"
+                                                                                :checked="questionDetail.ischeck"
+                                                                                :data-field="['resultQuestion'+questionDetail.questionid]"
+                                                                                :label="questionDetail.options"
+                                                                                :key="index+1" @change="execChecked()">
+                                                                                <span>
+                                                                                    {{questionDetail.options}}.
+                                                                                    {{questionDetail.content}}
+                                                                                </span>
+                                                                            </el-checkbox>
+                                                                        </el-checkbox-group>
+                                                                    </template>
+
+
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+
+                                                    <br />
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
+                                    <legend>判断题({{papers.judgmentalList.length}}道)</legend>
+                                </fieldset>
+
+                                <div style="padding: 20px; background-color: #F2F2F2;"
+                                    v-for="detail in papers.judgmentalList">
+                                    <div class="layui-row layui-col-space15">
+                                        <div class="layui-col-md12">
+                                            <div class="layui-card">
+                                                <div class="layui-card-header"><b>{{detail.qno}}.
+                                                        {{detail.questions.title
+                                                        }}</b> &nbsp;&nbsp;({{detail.questions.score}}分)&nbsp;&nbsp;
+                                                </div>
+                                                <div class="layui-card-body">
+                                                    <table class="layui-table" lay-size="sm" lay-skin="nob">
+                                                        <tbody>
+                                                            <tr>
+                                                                <td style="width: 30px">
+                                                                    <el-radio
+                                                                        v-for="questionDetail in detail.questions.questionsDetailList"
+                                                                        v-model="resultQuestion['resultQuestion'+detail.questions.id]"
+                                                                        :data-field="['resultQuestion'+detail.questions.id]"
+                                                                        :label="questionDetail.options"><span>
+                                                                            {{questionDetail.options}}.
+                                                                            {{questionDetail.content}}</span>
+                                                                    </el-radio>
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+
+                                                    <br />
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
+                                    <legend>填空题({{papers.tktList.length}}道)</legend>
+                                </fieldset>
+
+                                <div style="padding: 20px; background-color: #F2F2F2;"
+                                    v-for="(detail,i) in papers.tktList">
+                                    <div class="layui-row layui-col-space15">
+                                        <div class="layui-col-md12">
+                                            <div class="layui-card">
+                                                <div class="layui-card-header"
+                                                    style="word-wrap:break-word;word-break:break-all;height: auto">
+                                                    <b>{{detail.qno}}.
+                                                        {{detail.questions.title
+                                                        }}</b> &nbsp;&nbsp;({{detail.questions.score}}分)&nbsp;&nbsp;
+                                                </div>
+                                                <div class="layui-card-body">
+                                                    <table class="layui-table" lay-size="sm" lay-skin="nob">
+                                                        <tbody>
+                                                            <tr>
+                                                                <td style="width: 30px">
+                                                                    <!--{{detail.questions.answer}}-->
+                                                                    <el-input id="editor_id" type="text"
+                                                                        v-model="resultQuestion['resultQuestion'+detail.questions.id]"
+                                                                        placeholder="请输入你的解答" />
+
+
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+
+                                                    <br />
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+
+                                <fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
+                                    <legend>简答题({{papers.jdtList.length}}道)</legend>
+                                </fieldset>
+
+                                <div style="padding: 20px; background-color: #F2F2F2;"
+                                    v-for="(detail,i) in papers.jdtList">
+                                    <div class="layui-row layui-col-space15">
+                                        <div class="layui-col-md12">
+                                            <div class="layui-card">
+                                                <div class="layui-card-header"
+                                                    style="word-wrap:break-word;word-break:break-all;height: auto">
+                                                    <b>{{detail.qno}}.
+                                                        {{detail.questions.title
+                                                        }}</b> &nbsp;&nbsp;({{detail.questions.score}}分)&nbsp;&nbsp;
+                                                </div>
+                                                <div class="layui-card-body">
+                                                    <table class="layui-table" lay-size="sm" lay-skin="nob">
+                                                        <tbody>
+                                                            <tr>
+                                                                <td style="width: 30px">
+                                                                    <!--{{detail.questions.answer}}-->
+                                                                    <el-input id="editor_id" type="textarea"
+                                                                        v-model="resultQuestion['resultQuestion'+detail.questions.id]"
+                                                                        placeholder="请输入你的解答" />
+
+
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+
+                                                    <br />
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </Div>
+                            <!--endprint-->
+
+                            <div class="layui-form-item">
+                                <button type="button" class="layui-btn" @click="sub()">交卷</button>
+                            </div>
+
+
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+
+    </div>
+    <div id="indexfooter"></div>
+
+    <!--<script src="js/jquery-1.11.0.min.js" type="text/javascript"></script>-->
+    <script src="js/jquery.SuperSlide.2.1.js" type="text/javascript"></script>
+    <script src="js/common.js"></script>
+    <script type="text/javascript">
+        jQuery(".banner").slide({
+            titCell: ".hd ul",
+            mainCell: ".bd ul",
+            effect: "fold",
+            autoPlay: true,
+            autoPage: true,
+            trigger: "click"
+        });
+        jQuery(".notice").slide({ mainCell: ".bd ul", autoPage: true, effect: "top", autoPlay: true, vis: 1 });
+        jQuery(".schoolmate .b_wrap").slide({
+            titCell: ".hd ul",
+            mainCell: ".bd ul",
+            autoPage: true,
+            effect: "left",
+            autoPlay: true,
+            vis: 5,
+            trigger: "click"
+        });
+    </script>
+    <style>
+        .copyrights {
+            text-indent: -9999px;
+            height: 0;
+            line-height: 0;
+            font-size: 0;
+            overflow: hidden;
+        }
+    </style>
+    <div class="copyrights">
+        Collect from <a href="http://www.cssmoban.com/" title="网站模板">模板之家</a>
+        <a href="https://www.chazidian.com/" title="查字典">查字典</a>
+    </div>
+</body>
+
+<script>
+    var qs = Qs
+    var id = UrlParam.paramValues("id") == null ? 0 : UrlParam.paramValues("id").toString()
+
+    var vue = new Vue({
+        el: "#app",
+        data: { //函数对象：用来接收数据(数据承载模型)
+            papers: {
+                type: '',
+                courses: {},
+                singleList: [],
+                multipleList: [],
+                judgmentalList: [],
+                tktList: [],
+                jdtList: [],
+                questions: {
+                    questionsDetailList: [],
+                },
+            },
+            resultQuestion: {},
+            resultQuestionArr: [],
+            id: id,
+            sessionmember: '',
+
+            checkList: [],
+            FormDate: [],
+            questionsids: '',
+
+            fzs: '',
+        },
+        methods: {
+            dayin() {
+                $("#pdiv").jqprint();
+
+            },
+            execChecked() {
+                this.$forceUpdate()
+            },
+            get_member() {
+                axios.post('member/checkMember').then(response => {
+                    if (response.data.status == 110) {
+                        this.sessionmember = response.data.data
+                    } else {
+                        this.sessionmember = ''
+                        parent.location.replace("index.html")
+                    }
+                })
+            },
+            show() {
+                axios.post('papers/get', qs.stringify({
+                    id: this.id,
+                })).then(response => {
+                    this.papers = response.data.data
+
+                    // console.log(this.papers)
+                    this.papers.multipleList.forEach((item, index) => {
+                        Vue.set(vue.resultQuestion, "resultQuestion" + item.questions.id, [])
+
+                    });
+
+                    this.fzs = this.papers.examMinute
+                    this.execTime()
+                    // console.log(this.papers)
+                }).catch(error => {
+                    console.log(error)
+                })
+            },
+            sub() {
+                var array = [];
+                var pgstatus = '已批改'
+                if (this.papers.jdtList.length > 0) {
+                    pgstatus = '未批改'
+                }
+                //单选提交校验
+                var singleFlag = true
+                this.papers.singleList.forEach((item, index) => {
+                    // alert(this.resultQuestion['resultQuestion' + item.questionid])
+                    if (this.resultQuestion['resultQuestion' + item.questionid] == "" || this.resultQuestion['resultQuestion' + item.questionid] == undefined) {
+                        singleFlag = false
+                        return false;
+                    } else {
+                        var obj = {};
+                        obj['questionid'] = item.questionid
+                        obj['optionid'] = this.resultQuestion['resultQuestion' + item.questionid]
+                        array.push(obj);
+                        // jsonStr.push(item.questionid,this.resultQuestion['resultQuestion' + item.questionid])
+
+                    }
+                })
+                if (singleFlag == false) {
+                    layer.msg("单选题没有做完呢！", { icon: 5 })
+                    return false;
+
+                }
+
+                //多选提交校验
+                var multipleFlag = true
+                this.papers.multipleList.forEach((item, index) => {
+
+                    if (this.resultQuestion['resultQuestion' + item.questionid] == "" || this.resultQuestion['resultQuestion' + item.questionid] == undefined) {
+                        multipleFlag = false
+                        return false;
+                    } else {
+                        var obj = {};
+                        obj['questionid'] = item.questionid
+                        obj['optionid'] = this.resultQuestion['resultQuestion' + item.questionid]
+                        array.push(obj);
+                        // jsonStr.push(item.questionid,this.resultQuestion['resultQuestion' + item.questionid])
+                    }
+                })
+                if (multipleFlag == false) {
+                    layer.msg("多选题没有做完呢！", { icon: 5 })
+                    return false;
+
+                }
+
+
+                //判断题提交校验
+                var judgmentalFlag = true
+                this.papers.judgmentalList.forEach((item, index) => {
+                    if (this.resultQuestion['resultQuestion' + item.questionid] == "" || this.resultQuestion['resultQuestion' + item.questionid] == undefined) {
+                        judgmentalFlag = false
+                        return false;
+                    } else {
+                        var obj = {};
+                        obj['questionid'] = item.questionid
+                        obj['optionid'] = this.resultQuestion['resultQuestion' + item.questionid]
+                        array.push(obj);
+                        // jsonStr.push("aaaaaaa",this.resultQuestion['resultQuestion' + item.questionid])
+                    }
+                })
+                if (judgmentalFlag == false) {
+                    layer.msg("判断题没有做完呢！", { icon: 5 })
+                    return false;
+
+                }
+
+                //填空题提交校验
+                var tktlFlag = true
+                this.papers.tktList.forEach((item, index) => {
+                    if (this.resultQuestion['resultQuestion' + item.questionid] == "" || this.resultQuestion['resultQuestion' + item.questionid] == undefined) {
+                        tktlFlag = false
+                        return false;
+                    } else {
+                        var obj = {};
+                        obj['questionid'] = item.questionid
+                        obj['optionid'] = this.resultQuestion['resultQuestion' + item.questionid]
+                        array.push(obj);
+                        // jsonStr.push("aaaaaaa",this.resultQuestion['resultQuestion' + item.questionid])
+                    }
+                })
+                console.log(JSON.stringify(array))
+                if (tktlFlag == false) {
+                    layer.msg("填空题没有做完呢！", { icon: 5 })
+                    return false;
+
+                }
+
+
+                //简答题提交校验
+                var jdtlFlag = true
+                this.papers.jdtList.forEach((item, index) => {
+                    if (this.resultQuestion['resultQuestion' + item.questionid] == "" || this.resultQuestion['resultQuestion' + item.questionid] == undefined) {
+                        jdtlFlag = false
+                        return false;
+                    } else {
+                        var obj = {};
+                        obj['questionid'] = item.questionid
+                        obj['optionid'] = this.resultQuestion['resultQuestion' + item.questionid]
+                        array.push(obj);
+                        // jsonStr.push("aaaaaaa",this.resultQuestion['resultQuestion' + item.questionid])
+                    }
+                })
+                console.log(JSON.stringify(array))
+                if (jdtlFlag == false) {
+                    layer.msg("简答题没有做完呢！", { icon: 5 })
+                    return false;
+
+                }
+
+                // jsonStr.push("a",1)
+                // jsonStr.push("b",2)
+                console.log(JSON.stringify(array))
+                axios({
+                    method: 'post',
+                    url: 'exam/insert',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    data: {
+                        type: this.papers.type,
+                        paperid: this.id,
+                        pgstatus: pgstatus,
+                        studentid: this.sessionmember.id,
+                        array: JSON.stringify(array)
+                    }
+                }).then(response => {
+                    location.replace("myexamrecoredlist.html")
+                }).catch(error => {
+                    console.log(error)
+                });
+
+            },
+
+
+            execTime() {
+                var times = parseInt(this.fzs) * 60;//剩余时间,单位秒
+                var timeDiv = document.getElementById("time");
+                var timeObj = null;
+
+                function timer() {
+                    if (times == 0) {
+                        //倒计时结束，提交表单
+                        vue.autoSub()
+                        window.clearInterval(timeObj);
+                        return;
+                    }
+                    var t = "考试还剩余:" + Math.floor(times / 60) + "分" + times % 60 + "秒"
+                    timeDiv.innerHTML = t;
+                    times--;
+                }
+
+                timeObj = window.setInterval(timer, 1000);
+            },
+            autoSub() {
+                var array = [];
+                var pgstatus = '已批改'
+                if (this.papers.jdtList.length > 0) {
+                    pgstatus = '未批改'
+                }
+                //单选提交校验
+                var singleFlag = true
+                this.papers.singleList.forEach((item, index) => {
+                    // alert(this.resultQuestion['resultQuestion' + item.questionid])
+                    if (this.resultQuestion['resultQuestion' + item.questionid] != "" || this.resultQuestion['resultQuestion' + item.questionid] != undefined) {
+                        var obj = {};
+                        obj['questionid'] = item.questionid
+                        obj['optionid'] = this.resultQuestion['resultQuestion' + item.questionid]
+                        array.push(obj);
+                    }
+                })
+
+
+                //多选提交校验
+                var multipleFlag = true
+                this.papers.multipleList.forEach((item, index) => {
+
+                    if (this.resultQuestion['resultQuestion' + item.questionid] != "" || this.resultQuestion['resultQuestion' + item.questionid] != undefined) {
+                        var obj = {};
+                        obj['questionid'] = item.questionid
+                        obj['optionid'] = this.resultQuestion['resultQuestion' + item.questionid]
+                        array.push(obj);
+                    }
+                })
+
+
+                //判断题提交校验
+                var judgmentalFlag = true
+                this.papers.judgmentalList.forEach((item, index) => {
+                    if (this.resultQuestion['resultQuestion' + item.questionid] != "" || this.resultQuestion['resultQuestion' + item.questionid] != undefined) {
+                        var obj = {};
+                        obj['questionid'] = item.questionid
+                        obj['optionid'] = this.resultQuestion['resultQuestion' + item.questionid]
+                        array.push(obj);
+                    }
+                })
+
+                //填空题提交校验
+                var tktFlag = true
+                this.papers.tktList.forEach((item, index) => {
+                    if (this.resultQuestion['resultQuestion' + item.questionid] != "" || this.resultQuestion['resultQuestion' + item.questionid] != undefined) {
+                        var obj = {};
+                        obj['questionid'] = item.questionid
+                        obj['optionid'] = this.resultQuestion['resultQuestion' + item.questionid]
+                        array.push(obj);
+                    }
+                })
+
+                //简答题提交校验
+                var jdtFlag = true
+                this.papers.jdtList.forEach((item, index) => {
+                    if (this.resultQuestion['resultQuestion' + item.questionid] != "" || this.resultQuestion['resultQuestion' + item.questionid] != undefined) {
+                        var obj = {};
+                        obj['questionid'] = item.questionid
+                        obj['optionid'] = this.resultQuestion['resultQuestion' + item.questionid]
+                        array.push(obj);
+                    }
+                })
+
+                // jsonStr.push("a",1)
+                // jsonStr.push("b",2)
+                console.log(JSON.stringify(array))
+                axios({
+                    method: 'post',
+                    url: 'exam/insert',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    data: {
+                        paperid: this.id,
+                        pgstatus: pgstatus,
+                        type: this.papers.type,
+                        studentid: this.sessionmember.id,
+                        array: JSON.stringify(array)
+                    }
+                }).then(response => {
+                    location.replace("myexamrecoredlist.html")
+                }).catch(error => {
+                    console.log(error)
+                });
+
+            },
+
+        },
+
+        created: function () {
+            this.get_member()
+            this.show()
+
+        },
+    });
+
+
+    document.getElementById('printButton').addEventListener('click', function () {
+        printJS({
+            printable: 'myElementId', // 要打印的元素的ID
+            type: 'html'
+        });
+    });
+
+    window.onload = function () {
+        $("#indexheader").load("header.html")
+        $("#indexfooter").load("footer.html")
+    }
+</script>
+
+</html>

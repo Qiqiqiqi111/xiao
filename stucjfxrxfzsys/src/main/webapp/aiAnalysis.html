@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>AI智能分析 - 学习助手</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <link rel="stylesheet" type="text/css" href="css/style.css" />
+    <link rel="stylesheet" type="text/css" href="css/popup.css" />
+    <link rel="stylesheet" href="layui/css/layui.css">
+
+    <script src="admin/js/jquery-2.1.1.min.js"></script>
+    <script type="text/javascript" src="axios/vue.js"></script>
+    <script type="text/javascript" src="axios/axios.min.js"></script>
+    <script type="text/javascript" src="axios/qs.js"></script>
+    <script type="text/javascript" src="axios/getUrlParams.js"></script>
+    <script type="text/javascript" src="layer/layer.js"></script>
+    <script src="layui/layui.js" charset="utf-8"></script>
+    <script src="js/marked.min.js"></script>
+
+    <!-- AI Configuration and Chat Component -->
+    <script src="js/ai-config.js"></script>
+    <script src="js/ai-chat.js"></script>
+
+    <style>
+        /* Modern Glassmorphism & Premium Design */
+        :root {
+            --primary-color: #1e9fff;
+            --glass-bg: rgba(255, 255, 255, 0.95);
+            --glass-border: rgba(255, 255, 255, 0.5);
+            --text-color: #333;
+            --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        }
+
+        body {
+            background: #f0f2f5;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            color: var(--text-color);
+        }
+
+        .analysis-container {
+            padding: 30px 0;
+            min-height: 600px;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            padding: 30px;
+            margin-bottom: 30px;
+            transition: transform 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+        }
+
+        .page-title i {
+            margin-right: 12px;
+            color: var(--primary-color);
+            font-size: 32px;
+        }
+
+        .exam-info-card {
+            background: linear-gradient(135deg, #f6f8fb 0%, #f1f4f9 100%);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid #e1e5eb;
+        }
+
+        .info-item {
+            margin-bottom: 10px;
+            font-size: 15px;
+        }
+
+        .info-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .info-value {
+            color: #333;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .analysis-btn-group {
+            margin-top: 25px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .modern-btn {
+            background: white;
+            border: 1px solid #e0e0e0;
+            color: #555;
+            padding: 10px 25px;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .modern-btn i {
+            margin-right: 8px;
+            font-size: 18px;
+        }
+
+        .modern-btn:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(30, 159, 255, 0.15);
+        }
+
+        .modern-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .custom-input-area {
+            margin-top: 30px;
+            position: relative;
+        }
+
+        .modern-textarea {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            background: #fafafa;
+            font-size: 15px;
+            resize: vertical;
+            min-height: 100px;
+            transition: all 0.3s;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        .modern-textarea:focus {
+            background: white;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(30, 159, 255, 0.1);
+        }
+
+        .submit-btn {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .submit-btn:hover {
+            background: #168add;
+        }
+
+        .result-container {
+            margin-top: 30px;
+            border-top: 1px solid #eee;
+            padding-top: 30px;
+            display: none;
+        }
+
+        .result-header {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .ai-content {
+            line-height: 1.8;
+            font-size: 16px;
+            color: #2c3e50;
+        }
+
+        .ai-content h1,
+        .ai-content h2,
+        .ai-content h3 {
+            margin-top: 25px;
+            margin-bottom: 15px;
+            color: #1a1a1a;
+            font-weight: 600;
+        }
+
+        .ai-content p {
+            margin-bottom: 15px;
+        }
+
+        .ai-content ul,
+        .ai-content ol {
+            padding-left: 25px;
+            margin-bottom: 15px;
+        }
+
+        .ai-content li {
+            margin-bottom: 8px;
+        }
+
+        .ai-content blockquote {
+            border-left: 4px solid var(--primary-color);
+            background: #f8faff;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+            color: #555;
+        }
+
+        .ai-content code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: Consolas, Monaco, monospace;
+            color: #d63384;
+        }
+
+        .loading-spinner {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .loading-spinner i {
+            font-size: 36px;
+            color: var(--primary-color);
+            animation: rotate 1s linear infinite;
+        }
+
+        @keyframes rotate {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="pagehead"></div>
+
+    <!-- Main Content Wrapper -->
+    <div class="inside_wrap">
+        <div class="inside_con">
+            <div class="adr">
+                <a href="index.html">首页</a>&nbsp;>&nbsp;AI智能学情分析
+            </div>
+
+            <div class="analysis-container">
+                <div class="glass-card">
+                    <div class="page-title">
+                        <i class="layui-icon layui-icon-chart-screen"></i>
+                        AI 智能学情分析
+                    </div>
+
+                    <!-- Exam Selection -->
+                    <div class="layui-form">
+                        <div class="layui-form-item">
+                            <select id="examSelect" lay-filter="examSelect">
+                                <option value="">请选择要分析的考试...</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Exam Info -->
+                    <div id="examInfo" class="exam-info-card" style="display:none;">
+                        <div class="layui-row layui-col-space15">
+                            <div class="layui-col-md4">
+                                <div class="info-item">
+                                    <span class="info-label"><i class="layui-icon layui-icon-read"></i> 考试名称:</span>
+                                    <span class="info-value" id="examTitle"></span>
+                                </div>
+                            </div>
+                            <div class="layui-col-md4">
+                                <div class="info-item">
+                                    <span class="info-label"><i class="layui-icon layui-icon-chart"></i> 考试分数:</span>
+                                    <span class="info-value" id="examScore" style="color: #ff5722;"></span>
+                                </div>
+                            </div>
+                            <div class="layui-col-md4">
+                                <div class="info-item">
+                                    <span class="info-label"><i class="layui-icon layui-icon-time"></i> 考试时间:</span>
+                                    <span class="info-value" id="examTime"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div id="analysisButtons" class="analysis-btn-group" style="display:none;">
+                        <button class="modern-btn" data-type="1">
+                            <i class="layui-icon layui-icon-survey"></i> 全卷深度分析
+                        </button>
+                        <button class="modern-btn" data-type="2">
+                            <i class="layui-icon layui-icon-engine"></i> 薄弱知识点诊断
+                        </button>
+                        <button class="modern-btn" data-type="3">
+                            <i class="layui-icon layui-icon-light"></i> 学习方法建议
+                        </button>
+                    </div>
+
+                    <!-- Custom Input -->
+                    <div id="customAnalysis" class="custom-input-area" style="display:none;">
+                        <textarea id="customPrompt" class="modern-textarea"
+                            placeholder="点击上方按钮生成分析指令，或者直接输入您的问题..."></textarea>
+                        <button id="customAnalysisBtn" class="submit-btn">
+                            <i class="layui-icon layui-icon-release"></i> 发送
+                        </button>
+                    </div>
+
+                    <!-- Result Area -->
+                    <div id="analysisResult" class="result-container">
+                        <div class="result-header">
+                            <i class="layui-icon layui-icon-dialogue"
+                                style="margin-right: 10px; color: var(--primary-color);"></i>
+                            AI 分析报告
+                        </div>
+
+                        <div id="loading" class="loading-spinner" style="display:none;">
+                            <i class="layui-icon layui-icon-loading"></i>
+                            <p style="margin-top: 15px;">DeepSeek 正在深入分析您的试卷，请稍候...</p>
+                        </div>
+
+                        <div id="aiResult" class="ai-content"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="pagefoot"></div>
+
+    <script>
+        layui.use(['element', 'form', 'layer'], function () {
+            var element = layui.element;
+            var form = layui.form;
+            var layer = layui.layer;
+
+            // Current Exam Data
+            var currentExam = null;
+            var examList = [];
+            var wrongQuestions = []; // Store wrong questions for the current exam
+
+            // Initialize AI Chat
+            var aiChat = new AIStreamChat({
+                apiUrl: AI_CONFIG.API_URL,
+                model: AI_CONFIG.MODEL,
+                systemPrompt: "你是一位专业的教育分析专家，擅长分析学生的考试成绩、诊断薄弱知识点，并提供个性化的学习建议。请使用Markdown格式输出分析结果，确保内容结构清晰、重点突出。"
+            });
+
+            // Load Header and Footer
+            $("#pagehead").load("header.html");
+            $("#pagefoot").load("footer.html");
+
+            // Check Login and Load Exams
+            checkLoginAndLoadExams();
+
+            // Exam Selection Listener
+            form.on('select(examSelect)', function (data) {
+                if (data.value) {
+                    for (var i = 0; i < examList.length; i++) {
+                        if (examList[i].id == data.value) {
+                            showExamInfo(examList[i]);
+                            // Fetch wrong questions for this exam
+                            fetchWrongQuestions(examList[i]);
+                            break;
+                        }
+                    }
+                } else {
+                    hideExamInfo();
+                }
+            });
+
+            // Analysis Buttons Click - Populate Textarea Only
+            $('.modern-btn').click(function () {
+                var analysisType = $(this).data('type');
+
+                if (!currentExam) {
+                    layer.msg('请先选择一个考试');
+                    return;
+                }
+
+                // Highlight active button
+                $('.modern-btn').removeClass('active');
+                $(this).addClass('active');
+
+                // Generate Prompt
+                var prompt = generateAnalysisPrompt(analysisType, currentExam, wrongQuestions);
+
+                // Populate textarea and focus
+                $('#customPrompt').val(prompt).focus();
+
+                // Scroll to input area
+                $('html, body').animate({
+                    scrollTop: $("#customAnalysis").offset().top - 100
+                }, 500);
+            });
+
+            // Custom Analysis Click - Send Request
+            $('#customAnalysisBtn').click(function () {
+                var prompt = $('#customPrompt').val();
+
+                if (!prompt) {
+                    layer.msg('请输入您想问的问题');
+                    return;
+                }
+
+                showLoading();
+                $('#analysisResult').show();
+
+                // Scroll to result
+                $('html, body').animate({
+                    scrollTop: $("#analysisResult").offset().top - 100
+                }, 500);
+
+                // Call AI
+                callAI(prompt);
+            });
+
+            // Call AI Function
+            function callAI(prompt) {
+                // Clear previous result
+                $('#aiResult').html('');
+
+                // Use AIStreamChat to send message
+                aiChat.clearHistory();
+
+                aiChat.sendMessage(prompt,
+                    // onUpdate
+                    function (content) {
+                        $('#aiResult').html(marked.parse(content));
+                    },
+                    // onComplete
+                    function (content) {
+                        hideLoading();
+                        $('#aiResult').html(marked.parse(content));
+                    },
+                    // onError
+                    function (error) {
+                        hideLoading();
+                        layer.msg('AI分析失败: ' + error);
+                        $('#aiResult').html('<div style="color:red; padding:20px;">分析失败，请稍后重试。</div>');
+                    }
+                );
+            }
+
+            // Fetch Wrong Questions
+            function fetchWrongQuestions(exam) {
+                wrongQuestions = []; // Reset
+                if (!exam || !exam.student || !exam.paperid) return;
+
+                $.ajax({
+                    url: 'erroqst/selectAll', // Fetch all wrong questions for the student (backend might filter by session/user, but we filter by paperid here)
+                    type: 'GET',
+                    success: function (res) {
+                        if (res.code === 0 && res.data) {
+                            // Filter wrong questions that belong to the current exam's paper
+                            // Note: We assume erroqst.questions.paperid matches exam.paperid
+                            // Also check memberid if the API returns all users' data (though usually it shouldn't)
+                            var allWrong = res.data;
+                            wrongQuestions = allWrong.filter(function (wq) {
+                                return wq.memberid == exam.studentid &&
+                                    wq.questions &&
+                                    wq.questions.paperid == exam.paperid;
+                            });
+                            console.log("Found " + wrongQuestions.length + " wrong questions for this exam.");
+                        }
+                    },
+                    error: function (err) {
+                        console.error("Failed to fetch wrong questions", err);
+                    }
+                });
+            }
+
+            // Generate Prompt Helper
+            function generateAnalysisPrompt(type, exam, wrongQs) {
+                var paperTitle = exam.papers ? exam.papers.paperTitle : "未命名考试";
+                var score = exam.score;
+                var totalScore = exam.papers ? exam.papers.totalScore : 100;
+                var examDate = exam.savetime;
+
+                var baseInfo = `考试名称: ${paperTitle}\n学生分数: ${score}\n总分: ${totalScore}\n考试时间: ${examDate}\n\n`;
+
+                var wrongQsInfo = "";
+                if (wrongQs && wrongQs.length > 0) {
+                    wrongQsInfo = "以下是该学生在本次考试中的错题信息：\n";
+                    wrongQs.forEach(function (wq, index) {
+                        var qTitle = wq.questions ? wq.questions.title : "未知题目";
+                        var qType = wq.questions ? wq.questions.typeStr : "未知题型";
+                        var qScore = wq.questions ? wq.questions.score : 0;
+                        wrongQsInfo += `${index + 1}. [${qType}] ${qTitle} (分值: ${qScore})\n`;
+                    });
+                    wrongQsInfo += "\n";
+                } else {
+                    wrongQsInfo = "（注：未检测到具体的错题记录，请根据分数进行整体推断）\n\n";
+                }
+
+                if (type == 1) { // Score Analysis
+                    return baseInfo + wrongQsInfo + "请对我的这份考试成绩进行深度分析。请结合上述错题（如果有），分析我的主要失分点，并给出：\n1. 总体成绩评价\n2. 知识掌握情况分析\n3. 下一阶段的宏观努力方向";
+                } else if (type == 2) { // Weakness Analysis
+                    return baseInfo + wrongQsInfo + "请作为一名学科诊断专家，帮我分析薄弱知识点。请重点分析上述错题所涉及的知识盲区，并推测我可能在哪些类型的题目或知识板块上存在漏洞，给出通用的查漏补缺建议。";
+                } else if (type == 3) { // Learning Methods
+                    return baseInfo + wrongQsInfo + "请根据我的考试表现和错题情况，为我推荐一套科学的学习方法。请包含：\n1. 针对上述错题类型的复习策略\n2. 时间管理建议\n3. 推荐的学习资源类型";
+                }
+                return baseInfo + wrongQsInfo + "请分析这次考试表现。";
+            }
+
+            // Load Exams Logic
+            function checkLoginAndLoadExams() {
+                $.ajax({
+                    url: 'member/checkMember',
+                    type: 'POST',
+                    success: function (res) {
+                        if (res.status == 110 && res.data) {
+                            var member = res.data;
+                            loadExamList(member.id);
+                        } else {
+                            layer.msg('请先登录');
+                            setTimeout(function () {
+                                window.location.href = 'index.html'; // Redirect if not logged in
+                            }, 1500);
+                        }
+                    },
+                    error: function () {
+                        layer.msg('无法验证登录状态');
+                    }
+                });
+            }
+
+            function loadExamList(studentId) {
+                $.ajax({
+                    url: 'exam/selectPage',
+                    type: 'POST',
+                    data: {
+                        studentid: studentId,
+                        start: 1,
+                        limit: 100
+                    },
+                    success: function (res) {
+                        if (res.status == 110 && res.data) {
+                            examList = res.data.content;
+                            var options = '<option value="">请选择要分析的考试...</option>';
+
+                            for (var i = 0; i < examList.length; i++) {
+                                var title = examList[i].papers ? examList[i].papers.paperTitle : "未命名考试";
+                                options += '<option value="' + examList[i].id + '">' + title + ' (' + examList[i].score + '分)</option>';
+                            }
+
+                            $('#examSelect').html(options);
+
+                            // Check URL params
+                            var urlParams = new URLSearchParams(window.location.search);
+                            var examIdFromUrl = urlParams.get('examId');
+                            if (examIdFromUrl) {
+                                $('#examSelect').val(examIdFromUrl);
+                                // Trigger select
+                                var targetExam = examList.find(e => e.id == examIdFromUrl);
+                                if (targetExam) {
+                                    showExamInfo(targetExam);
+                                    fetchWrongQuestions(targetExam);
+                                }
+                            }
+
+                            form.render('select');
+                        }
+                    }
+                });
+            }
+
+            // UI Helpers
+            function showExamInfo(exam) {
+                currentExam = exam;
+                var papers = currentExam.papers || {};
+                $('#examTitle').text(papers.paperTitle || "未命名考试");
+                $('#examScore').text(currentExam.score + '/' + (papers.totalScore || 100) + '分');
+                $('#examTime').text(currentExam.savetime || "未知");
+
+                $('#examInfo').slideDown();
+                $('#analysisButtons').slideDown();
+                $('#customAnalysis').slideDown();
+            }
+
+            function hideExamInfo() {
+                currentExam = null;
+                $('#examInfo').slideUp();
+                $('#analysisButtons').slideUp();
+                $('#customAnalysis').slideUp();
+                $('#analysisResult').slideUp();
+            }
+
+            function showLoading() {
+                $('#loading').show();
+                $('#aiResult').html('');
+            }
+
+            function hideLoading() {
+                $('#loading').hide();
+            }
+        });
+    </script>
+</body>
+
+</html>

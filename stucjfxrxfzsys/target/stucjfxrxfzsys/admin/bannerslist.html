@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <meta charset="utf-8">
+    <meta name="author" content="order by dede58.com"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="renderer" content="webkit">
+
+    <title>后台管理系统</title>
+    <meta name="keywords" content="H+后台主题,后台bootstrap框架,会员中心主题,后台HTML,响应式后台">
+    <meta name="description" content="H+是一个完全响应式，基于Bootstrap3最新版本开发的扁平化主题，她采用了主流的左右两栏式布局，使用了Html5+CSS3等现代技术">
+
+    <link href="css/bootstrap.min.css?v=3.4.0" rel="stylesheet">
+    <link href="font-awesome/css/font-awesome.css?v=4.3.0" rel="stylesheet">
+    <link href="css/plugins/iCheck/custom.css" rel="stylesheet">
+    <link href="css/animate.css" rel="stylesheet">
+    <link href="css/style.css?v=2.2.0" rel="stylesheet">
+    <link rel="stylesheet" href="../layui/css/layui.css"  media="all">
+    <link rel="stylesheet" href="../layer/layui.css"  media="all">
+
+    <script src="js/jquery-2.1.1.min.js"></script>
+    <script type="text/javascript" src="../axios/vue.js"></script>
+    <script type="text/javascript" src="../axios/axios.min.js"></script>
+    <script type="text/javascript" src="../axios/qs.js"></script>
+    <script type="text/javascript" src="../layer/layer.js"></script>
+    <script src="../layui/layui.js" charset="utf-8"></script>
+</head>
+
+<body bgcolor="transparent" style='background:transparent'>
+<div class="col-lg-12" id="app">
+    <div class="ibox float-e-margins">
+        <div class="ibox-title">
+            <h5>Banner图管理</h5>
+            <div class="ibox-tools">
+                <a class="collapse-link">
+                    <i class="fa fa-chevron-up"></i>
+                </a>
+                <a class="dropdown-toggle" data-toggle="dropdown" href="table_basic.html#">
+                    <i class="fa fa-wrench"></i>
+                </a>
+                <ul class="dropdown-menu dropdown-user">
+                    <li><a href="table_basic.html#">选项1</a>
+                    </li>
+                    <li><a href="table_basic.html#">选项2</a>
+                    </li>
+                </ul>
+                <a class="close-link">
+                    <i class="fa fa-times"></i>
+                </a>
+            </div>
+        </div>
+        <div class="ibox-content">
+            <div class="row">
+                <!--<div class="col-sm-5 m-b-xs">-->
+                    <!--<select class="input-sm form-control input-s-sm inline">-->
+                        <!--<option value="0">请选择</option>-->
+                        <!--<option value="1">选项1</option>-->
+                        <!--<option value="2">选项2</option>-->
+                        <!--<option value="3">选项3</option>-->
+                    <!--</select>-->
+                <!--</div>-->
+                <!--<div class="col-sm-4 m-b-xs">-->
+                    <!--<div data-toggle="buttons" class="btn-group">-->
+                        <!--<label class="btn btn-sm btn-white">-->
+                            <!--<input type="radio" id="option1" name="options">天</label>-->
+                        <!--<label class="btn btn-sm btn-white active">-->
+                            <!--<input type="radio" id="option2" name="options">周</label>-->
+                        <!--<label class="btn btn-sm btn-white">-->
+                            <!--<input type="radio" id="option3" name="options">月</label>-->
+                    <!--</div>-->
+                <!--</div>-->
+                <!--<div class="col-sm-3">-->
+                    <!--<div class="input-group">-->
+                        <!--<input type="text" v-model="title" placeholder="请输入关键字" class="input-sm form-control"> <span class="input-group-btn">-->
+                                        <!--<button type="button"  @click="getData()" class="btn btn-sm btn-primary"> 搜索</button> </span>-->
+                    <!--</div>-->
+                <!--</div>-->
+                <div class="col-sm-3">
+                    <div class="input-group">
+                        <button type="button" class="btn btn-sm btn-primary" @click="add()"> 新增</button> </span>
+                    </div>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead>
+                    <tr>
+
+                        <th>图片</th>
+                        <th>操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr v-for="banners in bannerslist">
+                        <!--<td>-->
+                            <!--<input type="checkbox" checked class="i-checks" name="input[]">-->
+                        <!--</td>-->
+                        <td><img :src="['../upload/'+banners.filename]" style="width:600px; height:150px;"></td>
+                        <td>
+                            <button class="btn btn-xs btn-primary" type="button" @click="edit(banners.id)"><i class="fa fa-paste"></i> 编辑</button>
+                            <button class="btn btn-xs btn-danger" type="button" @click="del(banners.id)"><i class="fa fa-bitbucket"></i> 删除</button>
+                        </td>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="9">
+                            <div id="laypage" style="text-align:center"></div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</div>
+</body>
+<!-- Mainly scripts -->
+<script src="js/bootstrap.min.js?v=3.4.0"></script>
+<script src="js/plugins/metisMenu/jquery.metisMenu.js"></script>
+<script src="js/plugins/slimscroll/jquery.slimscroll.min.js"></script>
+
+<!-- Peity -->
+<script src="js/plugins/peity/jquery.peity.min.js"></script>
+
+<!-- Custom and plugin javascript -->
+<script src="js/hplus.js?v=2.2.0"></script>
+<script src="js/plugins/pace/pace.min.js"></script>
+
+<!-- iCheck -->
+<script src="js/plugins/iCheck/icheck.min.js"></script>
+
+<!-- Peity -->
+<script src="js/demo/peity-demo.js"></script>
+
+<script>
+    $(document).ready(function () {
+        $('.i-checks').iCheck({
+            checkboxClass: 'icheckbox_square-green',
+            radioClass: 'iradio_square-green',
+        });
+    });
+</script>
+
+<script type="text/javascript">
+    var qs = Qs
+    let vm = new Vue({
+        el: "#app",
+        data: { //函数对象：用来接收数据(数据承载模型)
+            bannerslist: [],
+            title:'',
+            pageNum: 1, //设置首页页码
+            pageSize: 10,  //设置一页显示的条数
+            total: 0,    //总条数
+            pages: 1 //一共多少页
+        },
+        methods: {
+            add: function () {
+                location.href="bannersadd.html"
+            },
+
+            edit: function(id){
+                location.href="bannersedit.html?id="+id
+            },
+            del: function (id) {
+                layer.confirm('确认删除？', {
+                    title: '操作询问',
+                    btn: ['是的', '容我考虑一下'], //按钮
+                    anim: 4,
+                    offset: '100px'
+                },function (){
+                    axios.post('../banners/delete', qs.stringify({
+                        id: id,
+                    })).then(response => {
+                        location.replace("bannerslist.html")
+                    }).catch(error => {
+                        console.log(error)
+                    })
+                })
+            },
+            getData: function () {
+                axios.post('../banners/selectPage',qs.stringify({
+                    start: this.pageNum,
+                    limit: this.pageSize
+                })).then(res => {
+                    console.log(res.data)
+                    this.bannerslist = res.data.data.content;
+                    this.total = res.data.data.totalSize;  //设置总条数
+                    this.pages = res.data.data.totalPages;
+                    if (this.pageNum == 1) {
+                        this.showPage();
+                    }
+                }).catch(error => {
+                    console.log(error);
+                })
+            },
+            showPage: function () {
+                layui.use('laypage', function () {
+                    let laypage = layui.laypage;
+                    //执行一个laypage实例
+                    laypage.render({
+                        elem: 'laypage',  //注意laypage是 ID，不用加 # 号
+                        count: vm.total, //数据总数，从服务端得到
+                        limit: vm.pageSize,   //每页条数设置
+                        limits: [10, 20, 30],			//可选每页显示条数
+                        curr: 1,                      //起始页
+                        groups: 3,                     //连续页码个数
+                        prev: '上一页',               //上一页文本
+                        next: '下一页',                //下一页文本
+                        first: 1,                    //首页文本
+                        last: vm.pages,                   //尾页文本
+                        layout: ['prev', 'page', 'next', 'limit', 'refresh', 'skip'],
+                        jump: function (obj, first) {  //触发分页后的回调
+                            //obj包含了当前分页的所有参数，第一次加载first为true
+                            console.log(obj.curr); //得到当前页，以便向服务端请求对应页的数据。
+                            console.log(obj.limit); //得到每页显示的条数
+                            vm.pageNum = obj.curr;  //改变当前页码
+                            vm.pageSize = obj.limit;
+                            //首次不执行，一定要加此判断，否则初始时会无限刷新
+                            if (!first) {
+                                vm.getData();  //加载数据
+                            }
+                        }
+                    });
+                });
+            }
+        },
+
+        created: function () {
+            this.getData();
+        },
+
+    });
+</script>
+</html>

@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.it.dao.PassagesDao">
+    <!-- 结果集 -->
+    <resultMap type="com.it.entity.Passages" id="PassagesMap">
+        <result property="id" column="id"/>
+        <result property="serno" column="serno"/>
+        <result property="title" column="title"/>
+        <result property="content" column="content"/>
+        <result property="courseid" column="courseid"/>
+        <result property="teacherid" column="teacherid"/>
+    </resultMap>
+
+    <!-- 基本字段 -->
+    <sql id="Base_Column_List">
+        *
+    </sql>
+
+    <!-- 查询单个 -->
+    <select id="selectById" resultMap="PassagesMap">
+        select
+        <include refid="Base_Column_List"/>
+        from passages
+        where id = #{id}
+    </select>
+
+    <!-- 查询全部 -->
+    <select id="selectAll" resultMap="PassagesMap">
+        select
+        <include refid="Base_Column_List"/>
+        from passages
+    </select>
+
+    <!--通过实体作为筛选条件查询-->
+    <select id="selectList" resultMap="PassagesMap">
+        select
+        <include refid="Base_Column_List"/>
+        from passages
+        <where>
+            <if test="id != null">
+                and id = #{id}
+            </if>
+            <if test="serno != null">
+                and serno = #{serno}
+            </if>
+            <if test="title != null and title != ''">
+                and title = #{title}
+            </if>
+            <if test="content != null and content != ''">
+                and content = #{content}
+            </if>
+            <if test="courseid != null">
+                and courseid = #{courseid}
+            </if>
+            <if test="teacherid != null">
+                and teacherid = #{teacherid}
+            </if>
+        </where>
+        order by id
+    </select>
+
+    <!-- 新增所有列 -->
+    <insert id="insert" keyProperty="id" useGeneratedKeys="true">
+        insert into passages(id, serno, title, content, courseid, teacherid)
+        values ( #{id}, #{serno}, #{title}, #{content}, #{courseid}, #{teacherid})
+    </insert>
+
+    <!-- 批量新增 -->
+    <insert id="batchInsert">
+        insert into passages(id, serno, title, content, courseid, teacherid)
+        values
+        <foreach collection="passagess" item="item" index="index" separator=",">
+            (
+            #{item.id}, #{item.serno}, #{item.title}, #{item.content}, #{item.courseid}, #{item.teacherid} )
+        </foreach>
+    </insert>
+
+    <!-- 通过主键修改数据 -->
+    <update id="update">
+        update stucjfxrxfzsys_db.passages
+        <set>
+            <if test="serno != null">
+                serno = #{serno},
+            </if>
+            <if test="title != null and title != ''">
+                title = #{title},
+            </if>
+            <if test="content != null and content != ''">
+                content = #{content},
+            </if>
+            <if test="courseid != null">
+                courseid = #{courseid},
+            </if>
+            <if test="teacherid != null">
+                teacherid = #{teacherid},
+            </if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <!--通过主键删除-->
+    <delete id="deleteById">
+        delete from passages where id = #{id}
+    </delete>
+
+    <!-- 总数 -->
+    <select id="count" resultType="int">
+        select count(*) from passages
+    </select>
+</mapper>

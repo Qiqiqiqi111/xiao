@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.it.dao.ActionrecordDao">
+    <!-- 结果集 -->
+    <resultMap type="com.it.entity.Actionrecord" id="ActionrecordMap">
+        <result property="id" column="id"/>
+        <result property="dataid" column="dataid"/>
+        <result property="memberid" column="memberid"/>
+        <result property="type" column="type"/>
+    </resultMap>
+
+    <!-- 基本字段 -->
+    <sql id="Base_Column_List">
+        *
+    </sql>
+
+    <!-- 查询单个 -->
+    <select id="selectById" resultMap="ActionrecordMap">
+        select
+        <include refid="Base_Column_List"/>
+        from actionrecord
+        where id = #{id}
+    </select>
+
+    <!-- 查询全部 -->
+    <select id="selectAll" resultMap="ActionrecordMap">
+        select
+        <include refid="Base_Column_List"/>
+        from actionrecord
+    </select>
+
+    <!--通过实体作为筛选条件查询-->
+    <select id="selectList" resultMap="ActionrecordMap">
+        select
+        <include refid="Base_Column_List"/>
+        from actionrecord
+        <where>
+
+            <if test="titleP != null and titleP !=''">
+                and dataid in (select id from coursewares where delstatus = 0 and title like "%"#{titleP}"%")
+            </if>
+            <if test="courseidP != null and courseidP !=''">
+                and dataid in (select id from coursewares where delstatus = 0 and courseid = #{courseidP})
+            </if>
+
+            <if test="id != null">
+                and id = #{id}
+            </if>
+            <if test="dataid != null">
+                and dataid = #{dataid}
+            </if>
+            <if test="memberid != null">
+                and memberid = #{memberid}
+            </if>
+            <if test="type != null">
+                and type = #{type}
+            </if>
+            <if test="inParamm != null and inParamm != '' ">
+                and dataid in
+                <foreach item="item" index="index" collection="inParamm" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="inParammMemberid != null and inParammMemberid != '' ">
+                and memberid in
+                <foreach item="item" index="index" collection="inParammMemberid" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+        </where>
+        order by id desc
+    </select>
+
+    <!-- 新增所有列 -->
+    <insert id="insert" keyProperty="id" useGeneratedKeys="true">
+        insert into actionrecord(id, dataid, memberid, type)
+        values ( #{id}, #{dataid}, #{memberid}, #{type})
+    </insert>
+
+    <!-- 批量新增 -->
+    <insert id="batchInsert">
+        insert into actionrecord(id, dataid, memberid, type)
+        values
+        <foreach collection="actionrecords" item="item" index="index" separator=",">
+            (
+            #{item.id}, #{item.dataid}, #{item.memberid}, #{item.type} )
+        </foreach>
+    </insert>
+
+    <!-- 通过主键修改数据 -->
+    <update id="update">
+        update vueznhzxxxsysboot_db.actionrecord
+        <set>
+            <if test="dataid != null">
+                dataid = #{dataid},
+            </if>
+            <if test="memberid != null">
+                memberid = #{memberid},
+            </if>
+            <if test="type != null">
+                type = #{type},
+            </if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <!--通过主键删除-->
+    <delete id="deleteById">
+        delete from actionrecord where id = #{id}
+    </delete>
+
+    <!-- 总数 -->
+    <select id="count" resultType="int">
+        select count(*) from actionrecord
+    </select>
+
+    <select id="favCountPhList" resultMap="ActionrecordMap">
+        SELECT DISTINCT dataid,count(*) as favcount FROM actionrecord where type = 1 group by dataid order by favcount desc
+    </select>
+
+
+    <select id="kcPhList" resultMap="ActionrecordMap">
+        SELECT DISTINCT dataid,count(*) as favcount FROM `actionrecord` where type = 3 GROUP BY dataid order by favcount desc limit 10
+    </select>
+
+</mapper>

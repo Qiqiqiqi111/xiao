@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta name="keywords" content="基于deepseek的弱项分析" />
+    <meta name="description" content="基于deepseek的弱项分析" />
+    <title>基于deepseek的弱项分析</title>
+    <link rel="stylesheet" type="text/css" href="css/style.css" />
+    <link rel="stylesheet" type="text/css" href="css/popup.css" />
+
+    <link rel="stylesheet" href="layui/css/layui.css">
+
+    <script src="admin/js/jquery-2.1.1.min.js"></script>
+    <script type="text/javascript" src="axios/vue.js"></script>
+    <script type="text/javascript" src="axios/axios.min.js"></script>
+    <script type="text/javascript" src="axios/qs.js"></script>
+    <script type="text/javascript" src="axios/getUrlParams.js"></script>
+    <script type="text/javascript" src="layer/layer.js"></script>
+    <script src="layui/layui.js" charset="utf-8"></script>
+
+
+</head>
+
+<body>
+    <div id="indexheader"></div>
+
+    <div id="app">
+        <!--inside content start-->
+        <div class="inside_wrap">
+            <div class="inside_con">
+                <div class="adr">
+                    <a href="index.html">首页</a>&nbsp;>&nbsp;消息发送
+                </div>
+
+                <div class="inside_box">
+                    <div class="public_wrap">
+                        <div class="public_box">
+                            <h2>消息回复:</h2>
+                            <form method="post">
+
+                                <div class="editor">
+                                    <label for="content">回复内容:</label>
+                                    <section id="editor">
+                                        <textarea name="reply" id="reply" v-model="reply"></textarea>
+                                    </section>
+                                    <button type="button" class="btn submit_btn" @click="msgAdd()">发送</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+
+
+    </div>
+    <div id="indexfooter"></div>
+
+    <script src="js/jquery-1.11.0.min.js" type="text/javascript"></script>
+    <script src="js/jquery.SuperSlide.2.1.js" type="text/javascript"></script>
+    <script src="js/common.js"></script>
+    <script type="text/javascript">
+        jQuery(".banner").slide({
+            titCell: ".hd ul",
+            mainCell: ".bd ul",
+            effect: "fold",
+            autoPlay: true,
+            autoPage: true,
+            trigger: "click"
+        });
+        jQuery(".notice").slide({ mainCell: ".bd ul", autoPage: true, effect: "top", autoPlay: true, vis: 1 });
+        jQuery(".schoolmate .b_wrap").slide({
+            titCell: ".hd ul",
+            mainCell: ".bd ul",
+            autoPage: true,
+            effect: "left",
+            autoPlay: true,
+            vis: 5,
+            trigger: "click"
+        });
+    </script>
+    <style>
+        .copyrights {
+            text-indent: -9999px;
+            height: 0;
+            line-height: 0;
+            font-size: 0;
+            overflow: hidden;
+        }
+    </style>
+    <div class="copyrights">
+        Collect from <a href="http://www.cssmoban.com/" title="网站模板">模板之家</a>
+        <a href="https://www.chazidian.com/" title="查字典">查字典</a>
+    </div>
+</body>
+
+<script>
+    var qs = Qs
+    var id = UrlParam.paramValues("id").toString()
+    let vm = new Vue({
+        el: "#app",
+        data: { //函数对象：用来接收数据(数据承载模型)
+            id: id,
+            reply: "",
+            sessionmember: '',
+        },
+        methods: {
+            get_member() {
+                axios.post('member/checkMember').then(response => {
+                    if (response.data.status == 110) {
+                        this.sessionmember = response.data.data
+                    } else {
+                        this.sessionmember = ''
+                        // parent.location.replace("index.html")
+                    }
+                })
+            },
+            msgAdd() {
+                if (this.sessionmember == '') {
+                    layer.msg("请先登录", { icon: 5, offset: '300px' })
+                    return;
+                }
+
+
+                if (this.content == "") {
+                    layer.msg("内容不能为空", { icon: 5 })
+                    return false;
+                }
+
+                axios.post('msg/update', qs.stringify({
+                    reply: this.reply,
+                    isread: 'y',
+                    id: this.id
+                })).then(response => {
+                    layer.msg("回复成功!", { icon: 6, offset: '300px' })
+                    location.href = "msglist.html"
+                }).catch(error => {
+                    console.log(error)
+                })
+
+            },
+
+        },
+
+        created: function () {
+            this.get_member()
+        },
+    });
+
+
+    window.onload = function () {
+        $("#indexheader").load("header.html")
+        $("#indexfooter").load("footer.html")
+    }
+</script>
+
+</html>

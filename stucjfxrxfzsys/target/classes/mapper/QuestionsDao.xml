@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.it.dao.QuestionsDao">
+    <!-- 结果集 -->
+    <resultMap type="com.it.entity.Questions" id="QuestionsMap">
+        <result property="id" column="id"/>
+        <result property="title" column="title"/>
+        <result property="type" column="type"/>
+        <result property="score" column="score"/>
+        <result property="answer" column="answer"/>
+        <result property="courseid" column="courseid"/>
+        <result property="teacherid" column="teacherid"/>
+        <result property="jx" column="jx"/>
+        <result property="delstatus" column="delstatus"/>
+        <result property="nycd" column="nycd"/>
+        <result property="passagesid" column="passagesid"/>
+        <result property="zsdid" column="zsdid"/>
+        <result property="stflag" column="stflag"/>
+
+    </resultMap>
+
+    <!-- 基本字段 -->
+    <sql id="Base_Column_List">
+        *
+    </sql>
+
+    <!-- 查询单个 -->
+    <select id="selectById" resultMap="QuestionsMap">
+        select
+        <include refid="Base_Column_List"/>
+        from questions
+        where id = #{id}
+    </select>
+
+    <!-- 查询全部 -->
+    <select id="selectAll" resultMap="QuestionsMap">
+        select
+        <include refid="Base_Column_List"/>
+        from questions
+    </select>
+
+    <!--通过实体作为筛选条件查询-->
+    <select id="selectList" resultMap="QuestionsMap">
+        select
+        <include refid="Base_Column_List"/>
+        from questions
+        <where>
+            <if test="id != null">
+                and id = #{id}
+            </if>
+            <if test="title != null and title != ''">
+                and title like "%"#{title}"%"
+            </if>
+            <if test="type != null">
+                and type = #{type}
+            </if>
+            <if test="score != null">
+                and score = #{score}
+            </if>
+            <if test="answer != null and answer != ''">
+                and answer = #{answer}
+            </if>
+            <if test="courseid != null">
+                and courseid = #{courseid}
+            </if>
+            <if test="teacherid != null">
+                and teacherid = #{teacherid}
+            </if>
+            <if test="jx != null and jx != ''">
+                and jx = #{jx}
+            </if>
+            <if test="delstatus != null">
+                and delstatus = #{delstatus}
+            </if>
+            <if test="nycd != null and nycd != '' and nycd !='0'.toString() ">
+                and nycd = #{nycd}
+            </if>
+            <if test="passagesid != null and passagesid != '' and passagesid !='0'.toString()">
+                and passagesid = #{passagesid}
+            </if>
+            <if test="zsdid != null and zsdid != ''">
+                and zsdid = #{zsdid}
+            </if>
+            <if test="iskgt != null and iskgt != ''">
+                and type in (1,2,3)
+            </if>
+            <if test="isteapub != null and isteapub != ''">
+                and teacherid &gt; 0
+            </if>
+            <if test="iserro != null and iserro !=0">
+                and id in (select questionid from erroqst where memberid = #{iserro} and istrue='n')
+            </if>
+            <if test="stflag != null and stflag != ''">
+                and stflag = #{stflag}
+            </if>
+
+        </where>
+        <choose>
+            <when test="isRadom != null and isRadom!=''">
+                order by rand() limit ${qnum}
+            </when>
+            <otherwise>
+                order by id desc
+            </otherwise>
+        </choose>
+    </select>
+
+    <!-- 新增所有列 -->
+    <insert id="insert" keyProperty="id" useGeneratedKeys="true">
+        insert into questions(id, title, type, score, answer, courseid, teacherid, jx, delstatus, nycd, passagesid,
+                              zsdid, stflag)
+        values (#{id}, #{title}, #{type}, #{score}, #{answer}, #{courseid}, #{teacherid}, #{jx}, #{delstatus}, #{nycd},
+                #{passagesid}, #{zsdid}, #{stflag})
+    </insert>
+
+    <!-- 批量新增 -->
+    <insert id="batchInsert">
+        insert into questions(id, title, type, score, answer, courseid, teacherid, jx)
+        values
+        <foreach collection="questionss" item="item" index="index" separator=",">
+            (
+            #{item.id}, #{item.title}, #{item.type}, #{item.score}, #{item.answer}, #{item.courseid}, #{item.teacherid},
+            #{item.jx} )
+        </foreach>
+    </insert>
+
+    <!-- 通过主键修改数据 -->
+    <update id="update">
+        update stucjfxrxfzsys_db.questions
+        <set>
+            <if test="title != null and title != ''">
+                title = #{title},
+            </if>
+            <if test="type != null">
+                type = #{type},
+            </if>
+            <if test="score != null">
+                score = #{score},
+            </if>
+            <if test="answer != null and answer != ''">
+                answer = #{answer},
+            </if>
+            <if test="courseid != null">
+                courseid = #{courseid},
+            </if>
+            <if test="teacherid != null">
+                teacherid = #{teacherid},
+            </if>
+            <if test="jx != null and jx != ''">
+                jx = #{jx},
+            </if>
+            <if test="delstatus != null">
+                delstatus = #{delstatus},
+            </if>
+            <if test="nycd != null and nycd != ''">
+                nycd = #{nycd},
+            </if>
+            <if test="passagesid != null and passagesid != ''">
+                passagesid = #{passagesid},
+            </if>
+            <if test="zsdid != null and zsdid != ''">
+                zsdid = #{zsdid},
+            </if>
+
+        </set>
+        where id = #{id}
+    </update>
+
+    <!--通过主键删除-->
+    <delete id="deleteById">
+        update questions
+        set delstatus=1
+        where id = #{id}
+    </delete>
+
+    <!-- 总数 -->
+    <select id="count" resultType="int">
+        select count(*)
+        from questions
+    </select>
+
+
+    <select id="selectByPaper" resultMap="QuestionsMap">
+    select * from questions where zsdid=#{zsdid}
+    and id in (select questionid from  papers_detail where paperid = #{paperid})
+    </select>
+
+</mapper>

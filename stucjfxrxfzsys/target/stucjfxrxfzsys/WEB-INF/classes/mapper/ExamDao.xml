@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.it.dao.ExamDao">
+    <!-- 结果集 -->
+    <resultMap type="com.it.entity.Exam" id="ExamMap">
+        <result property="id" column="id"/>
+        <result property="paperid" column="paperid"/>
+        <result property="studentid" column="studentid"/>
+        <result property="score" column="score"/>
+        <result property="savetime" column="savetime"/>
+        <result property="pj" column="pj"/>
+        <result property="pgstatus" column="pgstatus"/>
+        <result property="type" column="type"/>
+
+    </resultMap>
+
+    <!-- 基本字段 -->
+    <sql id="Base_Column_List">
+        *
+    </sql>
+
+    <!-- 查询单个 -->
+    <select id="selectById" resultMap="ExamMap">
+        select
+        <include refid="Base_Column_List"/>
+        from exam
+        where id = #{id}
+    </select>
+
+    <!-- 查询全部 -->
+    <select id="selectAll" resultMap="ExamMap">
+        select
+        <include refid="Base_Column_List"/>
+        from exam
+    </select>
+
+    <!--通过实体作为筛选条件查询-->
+    <select id="selectList" resultMap="ExamMap">
+        select
+        <include refid="Base_Column_List"/>
+        from exam
+        <where>
+            <if test="id != null">
+                and id = #{id}
+            </if>
+            <if test="paperid != null">
+                and paperid = #{paperid}
+            </if>
+            <if test="studentid != null">
+                and studentid = #{studentid}
+            </if>
+            <if test="score != null">
+                and score = #{score}
+            </if>
+            <if test="savetime != null and savetime != ''">
+                and savetime = #{savetime}
+            </if>
+            <if test="paperTitle != null  and paperTitle != ''">
+                and paperid in (select id from papers where paper_title like "%"#{paperTitle}"%")
+            </if>
+            <if test="courseid != null  and courseid != ''">
+                and paperid in (select id from papers where courseid = #{courseid})
+            </if>
+            <if test="tname != null and tname != ''">
+                and studentid in (select id from member where tname like "%"#{tname}"%")
+            </if>
+            <if test="pgstatus != null and pgstatus != ''">
+                and pgstatus = #{pgstatus}
+            </if>
+            <if test="type != null and type != ''">
+                and type = #{type}
+            </if>
+
+        </where>
+
+        <choose>
+            <when test="byScore!=null and byScore">
+                order by score desc
+            </when>
+            <otherwise>
+                order by id
+            </otherwise>
+        </choose>
+
+    </select>
+
+    <!-- 新增所有列 -->
+    <insert id="insert" keyProperty="id" useGeneratedKeys="true">
+        insert into exam(id, paperid, studentid, score, savetime, pj, pgstatus,type)
+        values ( #{id}, #{paperid}, #{studentid}, #{score}, #{savetime}, #{pj}, #{pgstatus}, #{type})
+    </insert>
+
+    <!-- 批量新增 -->
+    <insert id="batchInsert">
+        insert into exam(id, paperid, studentid, score, savetime)
+        values
+        <foreach collection="exams" item="item" index="index" separator=",">
+            (
+            #{item.id}, #{item.paperid}, #{item.studentid}, #{item.score}, #{item.savetime} )
+        </foreach>
+    </insert>
+
+    <!-- 通过主键修改数据 -->
+    <update id="update">
+        update stucjfxrxfzsys_db.exam
+        <set>
+            <if test="paperid != null">
+                paperid = #{paperid},
+            </if>
+            <if test="studentid != null">
+                studentid = #{studentid},
+            </if>
+            <if test="score != null">
+                score = #{score},
+            </if>
+            <if test="savetime != null and savetime != ''">
+                savetime = #{savetime},
+            </if>
+            <if test="pj != null and pj != ''">
+                pj = #{pj},
+            </if>
+            <if test="pgstatus != null and pgstatus != ''">
+                pgstatus = #{pgstatus},
+            </if>
+
+        </set>
+        where id = #{id}
+    </update>
+
+    <!--通过主键删除-->
+    <delete id="deleteById">
+        delete from exam where id = #{id}
+    </delete>
+
+    <!-- 总数 -->
+    <select id="count" resultType="int">
+        select count(*) from exam
+    </select>
+</mapper>

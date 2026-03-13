@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <meta charset="utf-8">
+    <meta name="author" content="order by dede58.com"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="renderer" content="webkit">
+
+    <title>后台管理系统</title>
+    <meta name="keywords" content="H+后台主题,后台bootstrap框架,会员中心主题,后台HTML,响应式后台">
+    <meta name="description" content="H+是一个完全响应式，基于Bootstrap3最新版本开发的扁平化主题，她采用了主流的左右两栏式布局，使用了Html5+CSS3等现代技术">
+
+    <link href="css/bootstrap.min.css?v=3.4.0" rel="stylesheet">
+    <link href="font-awesome/css/font-awesome.css?v=4.3.0" rel="stylesheet">
+    <link href="css/plugins/iCheck/custom.css" rel="stylesheet">
+    <link href="css/animate.css" rel="stylesheet">
+    <link href="css/style.css?v=2.2.0" rel="stylesheet">
+    <link rel="stylesheet" href="../layui/css/layui.css"  media="all">
+
+    <script src="js/jquery-2.1.1.min.js"></script>
+    <script type="text/javascript" src="../axios/vue.js"></script>
+    <script type="text/javascript" src="../axios/axios.min.js"></script>
+    <script type="text/javascript" src="../axios/qs.js"></script>
+    <script type="text/javascript" src="../layer/layer.js"></script>
+    <script src="../layui/layui.js" charset="utf-8"></script>
+</head>
+
+<body bgcolor="transparent" style='background:transparent'>
+<div class="col-lg-12" id="app">
+    <div class="ibox float-e-margins">
+        <div class="ibox-title">
+            <h5>功能模块管理</h5>
+            <div class="ibox-tools">
+                <a class="collapse-link">
+                    <i class="fa fa-chevron-up"></i>
+                </a>
+                <a class="dropdown-toggle" data-toggle="dropdown" href="table_basic.html#">
+                    <i class="fa fa-wrench"></i>
+                </a>
+                <ul class="dropdown-menu dropdown-user">
+                    <li><a href="table_basic.html#">选项1</a>
+                    </li>
+                    <li><a href="table_basic.html#">选项2</a>
+                    </li>
+                </ul>
+                <a class="close-link">
+                    <i class="fa fa-times"></i>
+                </a>
+            </div>
+        </div>
+        <div class="ibox-content">
+            <div class="row">
+                <!--<div class="col-sm-5 m-b-xs">-->
+                    <!--<select class="input-sm form-control input-s-sm inline">-->
+                        <!--<option value="0">请选择</option>-->
+                        <!--<option value="1">选项1</option>-->
+                        <!--<option value="2">选项2</option>-->
+                        <!--<option value="3">选项3</option>-->
+                    <!--</select>-->
+                <!--</div>-->
+                <!--<div class="col-sm-4 m-b-xs">-->
+                    <!--<div data-toggle="buttons" class="btn-group">-->
+                        <!--<label class="btn btn-sm btn-white">-->
+                            <!--<input type="radio" id="option1" name="options">天</label>-->
+                        <!--<label class="btn btn-sm btn-white active">-->
+                            <!--<input type="radio" id="option2" name="options">周</label>-->
+                        <!--<label class="btn btn-sm btn-white">-->
+                            <!--<input type="radio" id="option3" name="options">月</label>-->
+                    <!--</div>-->
+                <!--</div>-->
+                <!--<div class="col-sm-3">-->
+                    <!--<div class="input-group">-->
+                        <!--<input type="text" v-model="rolename" placeholder="请输入关键字" class="input-sm form-control"> <span class="input-group-btn">-->
+                                        <!--<button type="button"  @click="getData()" class="btn btn-sm btn-primary"> 搜索</button> </span>-->
+                    <!--</div>-->
+                <!--</div>-->
+                <div class="col-sm-3">
+                    <div class="input-group">
+                        <button type="button" class="btn btn-sm btn-primary" @click="add(0,'father')"> 新增一级菜单</button> </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <tbody>
+                    <tr>
+                        <td>
+                            <div class="dd" id="nestable2">
+                                <ol class="dd-list" v-for="(menus,index) in menuslist">
+                                    <li class="dd-item" data-id="index">
+                                        <div class="dd-handle">
+                                            <span class="pull-right">
+                                                <div class="btn-group">
+                                                    <button data-toggle="dropdown" class="btn btn-sm btn-primary dropdown-toggle">操作 <span class="caret"></span>
+                                                    </button>
+                                                    <ul class="dropdown-menu">
+                                                        <li v-if="menus.fatherid==0"><a @click="add(menus.id,'leaf')">新增二级模块</a>
+                                                        </li>
+                                                        <li v-if="menus.fatherid==0"><a @click="show(menus.id)" class="font-bold">编辑</a>
+                                                        </li>
+                                                        <li class="divider"></li>
+                                                        <li v-if="menus.fatherid==0"><a @click="del(menus.id)">删除</a>
+                                                        </li>
+                                                    </ul>
+                                                </div>
+                                            </span>
+                                            <span class="label label-info"><i :class="menus.icon"></i></span> {{menus.name}}
+                                        </div>
+                                        <ol class="dd-list">
+                                            <li class="dd-item"  v-for="(childmenus,index) in menus.childlist" data-id="index">
+                                                <div class="dd-handle">
+                                                    <span class="pull-right">
+                                                        <div class="btn-group">
+                                                            <button data-toggle="dropdown" class="btn btn-sm btn-primary dropdown-toggle">操作 <span class="caret"></span>
+                                                            </button>
+                                                            <ul class="dropdown-menu">
+                                                                <li v-if="menus.fatherid==0"><a @click="show(childmenus.id)" class="font-bold">编辑</a>
+                                                                </li>
+                                                                <li class="divider"></li>
+                                                                <li><a @click="del(childmenus.id)">删除</a>
+                                                                </li>
+                                                            </ul>
+                                                        </div>
+                                                    </span>
+                                                    <span class="label label-info"></span> <span class="label label-info">{{childmenus.serno }}</span> <span class="label label-info"><i :class="childmenus.icon"></i></span>{{childmenus.name}}({{childmenus.url}})
+                                                </div>
+                                            </li>
+
+                                        </ol>
+                                    </li>
+
+
+                                </ol>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!--<tr>-->
+                        <!--<td colspan="9">-->
+                            <!--<div id="laypage" style="text-align:center"></div>-->
+                        <!--</td>-->
+                    <!--</tr>-->
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</div>
+</body>
+<!-- Mainly scripts -->
+<!--<script src="js/jquery-2.1.1.min.js"></script>-->
+<script src="js/bootstrap.min.js?v=3.4.0"></script>
+<script src="js/plugins/metisMenu/jquery.metisMenu.js"></script>
+<script src="js/plugins/slimscroll/jquery.slimscroll.min.js"></script>
+
+<!-- Custom and plugin javascript -->
+<script src="js/hplus.js?v=2.2.0"></script>
+<script src="js/plugins/pace/pace.min.js"></script>
+
+<!-- Nestable List -->
+<script src="js/plugins/nestable/jquery.nestable.js"></script>
+
+<script>
+    $(document).ready(function () {
+
+        var updateOutput = function (e) {
+            var list = e.length ? e : $(e.target),
+                output = list.data('output');
+            if (window.JSON) {
+                output.val(window.JSON.stringify(list.nestable('serialize'))); //, null, 2));
+            } else {
+                output.val('浏览器不支持');
+            }
+        };
+        // activate Nestable for list 1
+        // $('#nestable').nestable({
+        //     group: 1
+        // }).on('change', updateOutput);
+        //
+        // // activate Nestable for list 2
+        // $('#nestable2').nestable({
+        //     group: 1
+        // }).on('change', updateOutput);
+
+        // output initial serialised data
+        // updateOutput($('#nestable').data('output', $('#nestable-output')));
+        // updateOutput($('#nestable2').data('output', $('#nestable2-output')));
+
+        $('#nestable-menu').on('click', function (e) {
+            var target = $(e.target),
+                action = target.data('action');
+            if (action === 'expand-all') {
+                $('.dd').nestable('expandAll');
+            }
+            if (action === 'collapse-all') {
+                $('.dd').nestable('collapseAll');
+            }
+        });
+    });
+</script>
+
+<script type="text/javascript">
+    var qs = Qs
+    let vm = new Vue({
+        el: "#app",
+        data: { //函数对象：用来接收数据(数据承载模型)
+            menuslist: [],
+            pageNum: 1, //设置首页页码
+            pageSize: 1000,  //设置一页显示的条数
+            total: 0,    //总条数
+            pages: 1 //一共多少页
+        },
+        methods: {
+            add: function (fatherid,type) {
+                location.href="menusadd.html?fatherid="+fatherid+"&type="+type
+            },
+
+            show: function(id){
+                location.href="menusedit.html?id="+id
+            },
+            del: function (id) {
+                layer.confirm('确认删除？', {
+                    title: '操作询问',
+                    btn: ['是的', '容我考虑一下'], //按钮
+                    anim: 4,
+                    offset: '100px'
+                },function (){
+                    axios.post('../menus/delete', qs.stringify({
+                        id: id,
+                    })).then(response => {
+                        location.replace("menuslist.html")
+                    }).catch(error => {
+                        console.log(error)
+                    })
+                })
+
+
+            },
+            getData: function () {
+                axios.post('../menus/selectAll',qs.stringify({
+                    fatherid:0,
+                    start: this.pageNum,
+                    limit: this.pageSize
+                })).then(res => {
+                    console.log(res.data.data)
+                    this.menuslist = res.data.data;
+                    this.total = res.data.data.totalSize;  //设置总条数
+                    this.pages = res.data.data.totalPages;
+                    if (this.pageNum == 1) {
+                        this.showPage();
+                    }
+                }).catch(error => {
+                    console.log(error);
+                })
+            },
+            showPage: function () {
+                layui.use('laypage', function () {
+                    let laypage = layui.laypage;
+                    //执行一个laypage实例
+                    laypage.render({
+                        elem: 'laypage',  //注意laypage是 ID，不用加 # 号
+                        count: vm.total, //数据总数，从服务端得到
+                        limit: vm.pageSize,   //每页条数设置
+                        limits: [10, 20, 30],			//可选每页显示条数
+                        curr: 1,                      //起始页
+                        groups: 3,                     //连续页码个数
+                        prev: '上一页',               //上一页文本
+                        next: '下一页',                //下一页文本
+                        first: 1,                    //首页文本
+                        last: vm.pages,                   //尾页文本
+                        layout: ['prev', 'page', 'next', 'limit', 'refresh', 'skip'],
+                        jump: function (obj, first) {  //触发分页后的回调
+                            //obj包含了当前分页的所有参数，第一次加载first为true
+                            console.log(obj.curr); //得到当前页，以便向服务端请求对应页的数据。
+                            console.log(obj.limit); //得到每页显示的条数
+                            vm.pageNum = obj.curr;  //改变当前页码
+                            vm.pageSize = obj.limit;
+                            //首次不执行，一定要加此判断，否则初始时会无限刷新
+                            if (!first) {
+                                vm.getData();  //加载数据
+                            }
+                        }
+                    });
+                });
+            }
+        },
+
+        created: function () {
+            this.getData();
+        },
+
+    });
+</script>
+</html>

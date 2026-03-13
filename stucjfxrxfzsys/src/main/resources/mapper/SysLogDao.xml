@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.it.dao.SysLogDao">
+    <!-- 结果集 -->
+    <resultMap type="com.it.entity.SysLog" id="SysLogMap">
+        <result property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="method" column="method"/>
+        <result property="params" column="params"/>
+        <result property="ip" column="ip"/>
+        <result property="createDate" column="create_date"/>
+        <result property="type" column="type"/>
+        <result property="model" column="model"/>
+        <result property="result" column="result"/>
+        <result property="description" column="description"/>
+        <result property="url" column="url"/>
+    </resultMap>
+
+    <!-- 基本字段 -->
+    <sql id="Base_Column_List">
+        *
+    </sql>
+
+    <!-- 查询单个 -->
+    <select id="selectById" resultMap="SysLogMap">
+        select
+        <include refid="Base_Column_List"/>
+        from sys_log
+        where id = #{id}
+    </select>
+
+    <!-- 查询全部 -->
+    <select id="selectAll" resultMap="SysLogMap">
+        select
+        <include refid="Base_Column_List"/>
+        from sys_log
+    </select>
+
+    <!--通过实体作为筛选条件查询-->
+    <select id="selectList" resultMap="SysLogMap">
+        select
+        <include refid="Base_Column_List"/>
+        from sys_log
+        <where>
+            <if test="id != null">
+                and id = #{id}
+            </if>
+            <if test="username != null and username != ''">
+                and username = #{username}
+            </if>
+            <if test="method != null and method != ''">
+                and method = #{method}
+            </if>
+            <if test="params != null and params != ''">
+                and params = #{params}
+            </if>
+            <if test="ip != null and ip != ''">
+                and ip = #{ip}
+            </if>
+            <if test="createDate != null and createDate != ''">
+                and create_date = #{createDate}
+            </if>
+            <if test="type != null and type != ''">
+                and type = #{type}
+            </if>
+            <if test="model != null and model != ''">
+                and model = #{model}
+            </if>
+            <if test="result != null and result != ''">
+                and result = #{result}
+            </if>
+            <if test="description != null and description != ''">
+                and description = #{description}
+            </if>
+            <if test="url != null and url != ''">
+                and url = #{url}
+            </if>
+        </where>
+        order by id desc
+    </select>
+
+    <!-- 新增所有列 -->
+    <insert id="insert" keyProperty="id" useGeneratedKeys="true">
+        insert into sys_log(id, username, method, params, ip, create_date, type, model, result, description, url)
+        values ( #{id}, #{username}, #{method}, #{params}, #{ip}, #{createDate}, #{type}, #{model}, #{result},
+        #{description}, #{url})
+    </insert>
+
+    <!-- 批量新增 -->
+    <insert id="batchInsert">
+        insert into sys_log(id, username, method, params, ip, create_date, type, model, result, description, url)
+        values
+        <foreach collection="sysLogs" item="item" index="index" separator=",">
+            (
+            #{item.id}, #{item.username}, #{item.method}, #{item.params}, #{item.ip}, #{item.createDate}, #{item.type},
+            #{item.model}, #{item.result}, #{item.description}, #{item.url} )
+        </foreach>
+    </insert>
+
+    <!-- 通过主键修改数据 -->
+    <update id="update">
+        update stucjfxrxfzsys_db.sys_log
+        <set>
+            <if test="username != null and username != ''">
+                username = #{username},
+            </if>
+            <if test="method != null and method != ''">
+                method = #{method},
+            </if>
+            <if test="params != null and params != ''">
+                params = #{params},
+            </if>
+            <if test="ip != null and ip != ''">
+                ip = #{ip},
+            </if>
+            <if test="createDate != null and createDate != ''">
+                create_date = #{createDate},
+            </if>
+            <if test="type != null and type != ''">
+                type = #{type},
+            </if>
+            <if test="model != null and model != ''">
+                model = #{model},
+            </if>
+            <if test="result != null and result != ''">
+                result = #{result},
+            </if>
+            <if test="description != null and description != ''">
+                description = #{description},
+            </if>
+            <if test="url != null and url != ''">
+                url = #{url},
+            </if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <!--通过主键删除-->
+    <delete id="deleteById">
+        delete from sys_log where id = #{id}
+    </delete>
+    <delete id="deleteAll">
+        delete from sys_log
+    </delete>
+
+    <!-- 总数 -->
+    <select id="count" resultType="int">
+        select count(*) from sys_log
+    </select>
+</mapper>

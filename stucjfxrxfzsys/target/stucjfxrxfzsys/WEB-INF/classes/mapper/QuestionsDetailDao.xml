@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.it.dao.QuestionsDetailDao">
+    <!-- 结果集 -->
+    <resultMap type="com.it.entity.QuestionsDetail" id="QuestionsDetailMap">
+        <result property="id" column="id"/>
+        <result property="questionid" column="questionid"/>
+        <result property="options" column="options"/>
+        <result property="content" column="content"/>
+        <result property="istrue" column="istrue"/>
+
+    </resultMap>
+
+    <!-- 基本字段 -->
+    <sql id="Base_Column_List">
+        *
+    </sql>
+
+    <!-- 查询单个 -->
+    <select id="selectById" resultMap="QuestionsDetailMap">
+        select
+        <include refid="Base_Column_List"/>
+        from questions_detail
+        where id = #{id}
+    </select>
+
+    <!-- 查询全部 -->
+    <select id="selectAll" resultMap="QuestionsDetailMap">
+        select
+        <include refid="Base_Column_List"/>
+        from questions_detail
+    </select>
+
+    <!--通过实体作为筛选条件查询-->
+    <select id="selectList" resultMap="QuestionsDetailMap">
+        select
+        <include refid="Base_Column_List"/>
+        from questions_detail
+        <where>
+            <if test="id != null">
+                and id = #{id}
+            </if>
+            <if test="questionid != null">
+                and questionid = #{questionid}
+            </if>
+            <if test="options != null and options != ''">
+                and options = #{options}
+            </if>
+            <if test="content != null and content != ''">
+                and content = #{content}
+            </if>
+            <if test="istrue != null and istrue != ''">
+                and istrue = #{istrue}
+            </if>
+        </where>
+        order by id
+    </select>
+
+    <!-- 新增所有列 -->
+    <insert id="insert" keyProperty="id" useGeneratedKeys="true">
+        insert into questions_detail(id, questionid, options, content, istrue)
+        values ( #{id}, #{questionid}, #{options}, #{content}, #{istrue})
+    </insert>
+
+    <!-- 批量新增 -->
+    <insert id="batchInsert">
+        insert into questions_detail(id, questionid, options, content)
+        values
+        <foreach collection="questionsDetails" item="item" index="index" separator=",">
+            (
+            #{item.id}, #{item.questionid}, #{item.options}, #{item.content} )
+        </foreach>
+    </insert>
+
+    <!-- 通过主键修改数据 -->
+    <update id="update">
+        update stucjfxrxfzsys_db.questions_detail
+        <set>
+            <if test="questionid != null">
+                questionid = #{questionid},
+            </if>
+            <if test="options != null and options != ''">
+                options = #{options},
+            </if>
+            <if test="content != null and content != ''">
+                content = #{content},
+            </if>
+            <if test="istrue != null and istrue != ''">
+                istrue = #{istrue},
+            </if>
+
+        </set>
+        where id = #{id}
+    </update>
+
+    <!--通过主键删除-->
+    <delete id="deleteById">
+        delete from questions_detail where id = #{id}
+    </delete>
+
+    <!-- 总数 -->
+    <select id="count" resultType="int">
+        select count(*) from questions_detail
+    </select>
+</mapper>

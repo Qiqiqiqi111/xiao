@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta name="keywords" content="基于deepseek的弱项分析" />
+    <meta name="description" content="基于deepseek的弱项分析" />
+    <title>基于deepseek的弱项分析</title>
+    <link rel="stylesheet" type="text/css" href="css/style.css" />
+    <link rel="stylesheet" type="text/css" href="css/popup.css" />
+
+    <link rel="stylesheet" href="layui/css/layui.css">
+
+    <script src="admin/js/jquery-2.1.1.min.js"></script>
+    <script type="text/javascript" src="axios/vue.js"></script>
+    <script type="text/javascript" src="axios/axios.min.js"></script>
+    <script type="text/javascript" src="axios/qs.js"></script>
+    <script type="text/javascript" src="axios/getUrlParams.js"></script>
+    <script type="text/javascript" src="layer/layer.js"></script>
+    <script src="layui/layui.js" charset="utf-8"></script>
+</head>
+
+<body>
+    <div id="indexheader"></div>
+
+    <div id="app">
+        <!--inside content start-->
+        <div class="inside_wrap">
+            <div class="inside_con">
+                <div class="adr">
+                    <a href="admin/index.html">首页</a>&nbsp;>&nbsp;试卷列表
+                </div>
+                <div class="inside_box">
+                    <!--<div class="sidemenu fl">-->
+                    <!--<div class="s_title">专项分类</div>-->
+                    <!--<ul>-->
+                    <!--&lt;!&ndash;class="on"&ndash;&gt;-->
+                    <!--<li><a href="courses.html">全部课程</a></li>-->
+                    <!--<li v-for="majors in majorslist" :class="majors.id == majorid ?'on':''"><a :href="'courses.html?majorid='+majors.id">{{majors.name}}</a></li>-->
+                    <!--</ul>-->
+                    <!--</div>-->
+                    <div class="topic_wrap fr" style="width: 100%">
+                        <!--<div class="t_label">-->
+                        <!--<div class="search fr">-->
+
+
+
+                        <!--</div>-->
+
+                        <!--</div>-->
+
+                        <div class="ic_wrap fr" style="width: 90%">
+                            <table class="layui-table" lay-size="sm">
+                                <tr style="height: 40px">
+                                    <Td>
+                                        <input type="text" name="title" id="title" v-model="title" style="height: 30px;"
+                                            placeholder="请输入标题" />
+
+                                        <select v-model="courseid" name="courseid" style="height: 30px;"
+                                            @change="getpassageslist">
+                                            <option value="">请选择课程</option>
+                                            <option v-for="courses in courseslist" :value="courses.id">{{courses.name}}
+                                            </option>
+                                        </select>
+                                        <select v-model="passagesid" name="passagesid" style="height: 30px;">
+                                            <option value="">请选择章节</option>
+                                            <option v-for="passages in passageslist" :value="passages.id">
+                                                {{passages.title}}</option>
+                                        </select>
+                                        <select v-model="nycd" name="nycd" style="height: 30px;">
+                                            <option value="">请选择难易程度</option>
+                                            <option value="1">简单</option>
+                                            <option value="2">中等</option>
+                                            <option value="3">复杂</option>
+                                        </select>
+                                        <button class="layui-btn layui-btn-sm layui-border-blue" type="button"
+                                            @click="getData()">检索
+                                        </button>
+                                    </Td>
+
+                                </tr>
+                            </table>
+                            <table class="layui-table" lay-size="sm">
+                                <tr>
+                                    <td>课程</td>
+                                    <td>章节</td>
+                                    <td>试卷标题</td>
+                                    <td>难易程度</td>
+                                    <td>总分</td>
+                                    <td>考试时长</td>
+                                    <td>组卷老师</td>
+                                    <td></td>
+                                </tr>
+                                <tr v-for="papers in paperslist">
+                                    <td>《{{papers.courses.name}}》</td>
+                                    <td>{{papers.passages.title}}</td>
+                                    <td>{{papers.paperTitle}}</td>
+                                    <td>{{papers.nycd == '1'?'简单':papers.nycd==2?'中等':'复杂'}}</td>
+                                    <td>{{papers.totalScore}}分</td>
+                                    <td>{{papers.examMinute}}分钟</td>
+                                    <td>{{papers.teacher.tname}}</td>
+                                    <td>
+                                        <button class="layui-btn layui-btn-xs layui-border-blue" type="button"
+                                            @click="toExam(papers.id)"><i class="layui-icon">&#xe6b2;</i> 开始考试
+                                        </button>
+                                    </td>
+
+                                </tr>
+                                <tr>
+                                    <td colspan="8">
+                                        <div id="laypage" style="text-align:center"></div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="clear"></div>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+    <div id="indexfooter"></div>
+
+    <script src="js/jquery-1.11.0.min.js" type="text/javascript"></script>
+    <script src="js/jquery.SuperSlide.2.1.js" type="text/javascript"></script>
+    <script src="js/common.js"></script>
+    <script type="text/javascript">
+        jQuery(".banner").slide({
+            titCell: ".hd ul",
+            mainCell: ".bd ul",
+            effect: "fold",
+            autoPlay: true,
+            autoPage: true,
+            trigger: "click"
+        });
+        jQuery(".notice").slide({ mainCell: ".bd ul", autoPage: true, effect: "top", autoPlay: true, vis: 1 });
+        jQuery(".schoolmate .b_wrap").slide({
+            titCell: ".hd ul",
+            mainCell: ".bd ul",
+            autoPage: true,
+            effect: "left",
+            autoPlay: true,
+            vis: 5,
+            trigger: "click"
+        });
+    </script>
+    <style>
+        .copyrights {
+            text-indent: -9999px;
+            height: 0;
+            line-height: 0;
+            font-size: 0;
+            overflow: hidden;
+        }
+    </style>
+    <div class="copyrights">
+        Collect from <a href="http://www.cssmoban.com/" title="网站模板">模板之家</a>
+        <a href="https://www.chazidian.com/" title="查字典">查字典</a>
+    </div>
+</body>
+
+<script>
+    var qs = Qs
+    // var courseid = UrlParam.paramValues("courseid").toString()
+    var majorid = UrlParam.paramValues("majorid") == null ? "" : UrlParam.paramValues("majorid").toString()
+    let vm = new Vue({
+        el: "#app",
+        data: { //函数对象：用来接收数据(数据承载模型)
+            // courseid:courseid,
+            majorid: majorid,
+            courses: '',
+            nycd: '',
+            favCount: 0,
+            majorslist: [],
+            paperslist: [],
+            sessionmember: '',
+            title: '',
+
+            pageNum: 1, //设置首页页码
+            pageSize: 10,  //设置一页显示的条数
+            total: 0,    //总条数
+            pages: 1, //一共多少页
+
+            courseid: '',
+            courseslist: [],
+            passagesid: '',
+            passageslist: '',
+        },
+        methods: {
+            getData: function () {
+                axios.post('papers/selectPapersByMajorid', qs.stringify({
+                    passagesid: this.passagesid,
+                    courseid: this.courseid,
+                    paperTitle: this.title,
+                    nycd: this.nycd,
+                    iswks: 'y',
+                    delstatus: 0,
+                    start: this.pageNum,
+                    limit: this.pageSize
+                })).then(res => {
+                    console.log(res.data)
+                    this.paperslist = res.data.data.content;
+                    this.total = res.data.data.totalSize;  //设置总条数
+                    this.pages = res.data.data.totalPages;
+                    if (this.pageNum == 1) {
+                        this.showPage();
+                    }
+                }).catch(error => {
+                    console.log(error);
+                })
+            },
+            showPage: function () {
+                layui.use('laypage', function () {
+                    let laypage = layui.laypage;
+                    //执行一个laypage实例
+                    laypage.render({
+                        elem: 'laypage',  //注意laypage是 ID，不用加 # 号
+                        count: vm.total, //数据总数，从服务端得到
+                        limit: vm.pageSize,   //每页条数设置
+                        limits: [10, 20, 30],			//可选每页显示条数
+                        curr: 1,                      //起始页
+                        groups: 3,                     //连续页码个数
+                        prev: '上一页',               //上一页文本
+                        next: '下一页',                //下一页文本
+                        first: 1,                    //首页文本
+                        last: vm.pages,                   //尾页文本
+                        layout: ['prev', 'page', 'next', 'limit', 'refresh', 'skip'],
+                        jump: function (obj, first) {  //触发分页后的回调
+                            //obj包含了当前分页的所有参数，第一次加载first为true
+                            console.log(obj.curr); //得到当前页，以便向服务端请求对应页的数据。
+                            console.log(obj.limit); //得到每页显示的条数
+                            vm.pageNum = obj.curr;  //改变当前页码
+                            vm.pageSize = obj.limit;
+                            //首次不执行，一定要加此判断，否则初始时会无限刷新
+                            if (!first) {
+                                vm.getData();  //加载数据
+                            }
+                        }
+                    });
+                });
+            },
+            getmajorslist: function () {
+                axios.post('majors/selectAll', qs.stringify({})).then(res => {
+                    this.majorslist = res.data.data
+                }).catch(error => {
+                    console.log(error)
+                })
+            },
+            toSubWork(coursewaresid) {
+                if (this.sessionmember != '') {
+                    location.href = "myworksubmit.html?coursewaresid=" + coursewaresid
+                } else {
+                    layer.msg("请先登录!", { icon: 5, offset: '300px' })
+                    return false;
+                }
+
+            },
+            get_member() {
+                axios.post('member/checkMember').then(response => {
+                    if (response.data.status == 110) {
+                        this.sessionmember = response.data.data
+                        this.getData()
+                        this.getcourseslist()
+                    } else {
+                        this.sessionmember = ''
+                        layer.msg("请先登录!", { icon: 5, offset: '300px' })
+                        return false;
+                    }
+                })
+            },
+            getcourseslist: function () {
+                axios.post('courses/selectAll', qs.stringify({
+                    delstatus: 0,
+                })).then(res => {
+                    this.courseslist = res.data.data
+                }).catch(error => {
+                    console.log(error)
+                })
+            },
+            getpassageslist() {
+                axios.post('passages/selectAll', qs.stringify({
+                    courseid: this.courseid,
+                })).then(res => {
+                    this.passageslist = res.data.data
+                }).catch(error => {
+                    console.log(error)
+                })
+            },
+            toExam(id) {
+                location.href = "exam.html?id=" + id
+            },
+        },
+
+        created: function () {
+            this.get_member()
+            // this.getData()
+            this.getmajorslist()
+        },
+    });
+
+
+    window.onload = function () {
+        $("#indexheader").load("header.html")
+        $("#indexfooter").load("footer.html")
+    }
+</script>
+
+</html>

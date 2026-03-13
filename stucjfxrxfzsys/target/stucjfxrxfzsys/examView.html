@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta name="keywords" content="基于deepseek的弱项分析" />
+    <meta name="description" content="基于deepseek的弱项分析" />
+    <title>基于deepseek的弱项分析</title>
+    <link rel="stylesheet" type="text/css" href="css/style.css" />
+    <link rel="stylesheet" type="text/css" href="css/popup.css" />
+
+    <link rel="stylesheet" href="layui/css/layui.css">
+    <link rel="stylesheet" href="el/element_ui.css">
+
+    <script src="admin/js/jquery-2.1.1.min.js"></script>
+    <script type="text/javascript" src="axios/vue.js"></script>
+    <script type="text/javascript" src="axios/axios.min.js"></script>
+    <script type="text/javascript" src="axios/qs.js"></script>
+    <script type="text/javascript" src="axios/getUrlParams.js"></script>
+    <script type="text/javascript" src="layer/layer.js"></script>
+    <script src="layui/layui.js" charset="utf-8"></script>
+    <script src="el/element_ui.js" charset="utf-8"></script>
+
+    <link rel="stylesheet" href="kindeditor/themes/default/default.css" />
+    <link rel="stylesheet" href="kindeditor/plugins/code/prettify.css" />
+    <script charset="utf-8" src="kindeditor/plugins/code/prettify.js"></script>
+    <script charset="utf-8" src="kindeditor/kindeditor-all.js"></script>
+    <script charset="utf-8" src="kindeditor/lang/zh-CN.js"></script>
+    <script>
+        KindEditor.ready(function (K) {
+            window.editor = K.create('#editor_id');
+        });
+    </script>
+    <script>
+        KindEditor.ready(function (K) {
+            K.create('textarea[name="content"]', {
+                uploadJson: 'kindeditor/jsp/upload_json.jsp',
+                fileManagerJson: 'kindeditor/jsp/file_manager_json.jsp',
+                allowFileManager: true,
+                allowImageUpload: true,
+                autoHeightMode: true,
+                afterCreate: function () {
+                    this.loadPlugin('autoheight');
+                },
+                afterBlur: function () {
+                    this.sync();
+                }  //Kindeditor下获取文本框信息
+            });
+        });
+    </script>
+    <style>
+        /* 蒙层样式 */
+        .loading-mask {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        /* 加载动画容器 */
+        .spinner-box {
+            width: 200px;
+            height: 200px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: transparent;
+        }
+
+        /* 脉冲动画 */
+        .pulse-container {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background-color: #3498db;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        /* 加载文字 */
+        .loading-text {
+            color: white;
+            font-size: 24px;
+            margin-top: 20px;
+            font-weight: bold;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(0.8);
+                opacity: 0.8;
+            }
+
+            50% {
+                transform: scale(1.2);
+                opacity: 1;
+            }
+
+            100% {
+                transform: scale(0.8);
+                opacity: 0.8;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="indexheader"></div>
+
+    <div id="app">
+        <!-- 加载蒙层 -->
+        <div class="loading-mask" v-if="isLoading">
+            <div class="spinner-box">
+                <div class="pulse-container"></div>
+            </div>
+            <div class="loading-text">
+                <span v-if="aiAnalysisType == 1">AI正在分析成绩中...</span>
+                <span v-if="aiAnalysisType == 2">AI正在分析薄弱点中...</span>
+                <span v-if="aiAnalysisType == 3">AI正在生成学习方法推荐...</span>
+            </div>
+        </div>
+
+        <!--inside content start-->
+        <div class="inside_wrap">
+            <div class="inside_con">
+                <div class="adr">
+                    <a href="index.html">首页</a>&nbsp;>&nbsp;试卷回顾
+                </div>
+
+                <div class="inside_box">
+                    <div class="public_wrap">
+                        <div class="public_box_big">
+
+                            <div style="padding: 20px; background-color: #F2F2F2;">
+                                <div class="layui-row layui-col-space15">
+                                    <div class="layui-col-md12">
+                                        <div class="layui-card">
+                                            <div class="layui-card-body">
+                                                <h3>{{exam.papers.paperTitle}}</h3>
+                                                课程：《{{exam.papers.courses.name}}》&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                                总分：{{exam.papers.totalScore}}分&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                                得分：{{exam.score}}分&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                                考试时长：{{exam.papers.examMinute}}分钟&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br />
+                                                <div id="time" style="color: red;"></div>
+
+                                                <!-- AI分析功能按钮 -->
+                                                <div class="layui-btn-group" style="margin-top: 10px;">
+                                                    <button class="layui-btn layui-btn-normal"
+                                                        @click="requestAIAnalysis(1)" :disabled="isLoading">
+                                                        <i class="layui-icon"
+                                                            v-if="isLoading && aiAnalysisType == 1">&#xe63d;</i>
+                                                        <i class="layui-icon" v-else>&#xe62c;</i>
+                                                        <span v-if="isLoading && aiAnalysisType == 1">分析中...</span>
+                                                        <span v-else>AI成绩分析</span>
+                                                    </button>
+                                                    <button class="layui-btn layui-btn-danger"
+                                                        @click="requestAIAnalysis(2)" :disabled="isLoading">
+                                                        <i class="layui-icon"
+                                                            v-if="isLoading && aiAnalysisType == 2">&#xe63d;</i>
+                                                        <i class="layui-icon" v-else>&#xe702;</i>
+                                                        <span v-if="isLoading && aiAnalysisType == 2">分析中...</span>
+                                                        <span v-else>AI薄弱点分析</span>
+                                                    </button>
+                                                    <button class="layui-btn layui-btn-warm"
+                                                        @click="requestAIAnalysis(3)" :disabled="isLoading">
+                                                        <i class="layui-icon"
+                                                            v-if="isLoading && aiAnalysisType == 3">&#xe63d;</i>
+                                                        <i class="layui-icon" v-else>&#xe63c;</i>
+                                                        <span v-if="isLoading && aiAnalysisType == 3">分析中...</span>
+                                                        <span v-else>AI学习方法推荐</span>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- AI分析结果显示区域 -->
+                            <div v-if="aiAnalysisResult"
+                                style="padding: 20px; background-color: #F2F2F2; margin-top: 10px;">
+                                <div class="layui-row layui-col-space15">
+                                    <div class="layui-col-md12">
+                                        <div class="layui-card">
+                                            <div class="layui-card-header">
+                                                <b>AI分析结果</b>
+                                                <span v-if="aiAnalysisType == 1">- 成绩分析</span>
+                                                <span v-if="aiAnalysisType == 2">- 薄弱点分析</span>
+                                                <span v-if="aiAnalysisType == 3">- 学习方法推荐</span>
+                                            </div>
+                                            <div class="layui-card-body" style="white-space: pre-wrap;">
+                                                <div v-if="isLoading" class="layui-text"
+                                                    style="text-align: center; padding: 30px;">
+                                                    <i class="layui-icon layui-icon-loading layui-anim layui-anim-rotate layui-anim-loop"
+                                                        style="font-size: 50px; color: #1E9FFF;"></i>
+                                                    <p
+                                                        style="margin-top: 15px; font-size: 16px; color: #1E9FFF; font-weight: bold;">
+                                                        AI正在分析中，请稍候...</p>
+                                                    <div class="layui-progress layui-progress-big"
+                                                        lay-showpercent="true"
+                                                        style="margin-top: 15px; max-width: 50%; margin-left: auto; margin-right: auto;">
+                                                        <div class="layui-progress-bar layui-bg-blue" lay-percent="">
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div v-else v-html="aiAnalysisResult" class="layui-text"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
+                                <legend>单选题({{exam.papers.singleList.length}}道)</legend>
+                            </fieldset>
+
+                            <div style="padding: 20px; background-color: #F2F2F2;"
+                                v-for="detail in exam.papers.singleList">
+                                <div class="layui-row layui-col-space15">
+                                    <div class="layui-col-md12">
+                                        <div class="layui-card">
+                                            <div class="layui-card-header"><b>{{detail.qno}}. {{detail.questions.title
+                                                    }}</b> &nbsp;&nbsp;({{detail.questions.score}}分)&nbsp;&nbsp;
+                                                <template v-if="detail.questions.answer == detail.yourAnswer"><i
+                                                        class="layui-icon" style="color: blue">&#xe605;</i></template>
+                                                <template v-if="detail.questions.answer != detail.yourAnswer"><i
+                                                        class="layui-icon" style="color: red">&#x1006;</i></template>
+                                                <span class="badge badge-primary"
+                                                    style="color: blue">正解：{{detail.questions.answer}}</span>
+                                                <span class="badge badge-primary"
+                                                    style="color: red">，答题：{{detail.yourAnswer}}</span>
+                                                <span class="badge badge-primary" style="color: red">
+                                                    <a href="javascript:;" @click="toZY(detail.questions.id)"
+                                                        title="质疑"><span class="layui-badge layui-bg-red">质疑</span></a>
+                                                </span>
+                                            </div>
+                                            <div class="layui-card-body">
+                                                <table class="layui-table" lay-size="sm" lay-skin="nob">
+                                                    <tbody>
+                                                        <tr>
+                                                            <td style="width: 30px">
+                                                                <el-radio
+                                                                    v-for="questionDetail in detail.questions.questionsDetailList"
+                                                                    v-model="resultQuestion['resultQuestion'+detail.questions.id]"
+                                                                    checked="questionDetail.istrue == 'true'"
+                                                                    :data-field="['resultQuestion'+detail.questions.id]"
+                                                                    :label="questionDetail.options"><span>
+                                                                        {{questionDetail.options}}.
+                                                                        {{questionDetail.content}}</span>
+                                                                </el-radio>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="color: red">解析：{{detail.questions.jx}}</td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+
+                                                <br />
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
+                                <legend>多选题({{exam.papers.multipleList.length}}道)</legend>
+                            </fieldset>
+
+                            <div style="padding: 20px; background-color: #F2F2F2;"
+                                v-for="(detail,i) in exam.papers.multipleList">
+                                <div class="layui-row layui-col-space15">
+                                    <div class="layui-col-md12">
+                                        <div class="layui-card">
+                                            <div class="layui-card-header"><b>{{detail.qno}}. {{detail.questions.title
+                                                    }}</b> &nbsp;&nbsp;({{detail.questions.score}}分)&nbsp;&nbsp;
+                                                <template v-if="detail.questions.answer == detail.yourAnswer"><i
+                                                        class="layui-icon">&#xe605;</i></template>
+                                                <template v-if="detail.questions.answer != detail.yourAnswer"><i
+                                                        class="layui-icon">&#x1006;</i></template>
+                                                <span class="badge badge-primary"
+                                                    style="color: blue">正解：{{detail.questions.answer}}</span>
+                                                <span class="badge badge-primary"
+                                                    style="color: red">，答题：{{detail.yourAnswer}}</span>
+                                                <span class="badge badge-primary" style="color: red">
+                                                    <a href="javascript:;" @click="toZY(detail.questions.id)"
+                                                        title="质疑"><span class="layui-badge layui-bg-red">质疑</span></a>
+                                                </span>
+                                            </div>
+                                            <div class="layui-card-body">
+                                                <table class="layui-table" lay-size="sm" lay-skin="nob">
+                                                    <tbody>
+
+                                                        <tr>
+                                                            <td style="width: 300px">
+
+                                                                <!--<template>-->
+                                                                <!--<el-checkbox-group v-model="resultQuestion['resultQuestion'+detail.questions.id]">-->
+                                                                <!--<el-checkbox label="复选框 A"></el-checkbox>-->
+                                                                <!--</el-checkbox-group>-->
+                                                                <!--</template>-->
+
+                                                                <template>
+                                                                    <el-checkbox-group
+                                                                        v-model="resultQuestion['resultQuestion'+detail.questions.id]">
+                                                                        <el-checkbox
+                                                                            v-for="(questionDetail,index) in detail.questions.questionsDetailList"
+                                                                            :checked="questionDetail.ischeck"
+                                                                            :data-field="['resultQuestion'+questionDetail.questionid]"
+                                                                            :label="questionDetail.options"
+                                                                            :key="index+1" @change="execChecked()">
+                                                                            <span>
+                                                                                {{questionDetail.options}}.
+                                                                                {{questionDetail.content}}
+                                                                            </span>
+                                                                        </el-checkbox>
+                                                                    </el-checkbox-group>
+                                                                </template>
+
+
+
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="color: red">解析：{{detail.questions.jx}}</td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+
+                                                <br />
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
+                                <legend>判断题({{exam.papers.judgmentalList.length}}道)</legend>
+                            </fieldset>
+
+                            <div style="padding: 20px; background-color: #F2F2F2;"
+                                v-for="detail in exam.papers.judgmentalList">
+                                <div class="layui-row layui-col-space15">
+                                    <div class="layui-col-md12">
+                                        <div class="layui-card">
+                                            <div class="layui-card-header"><b>{{detail.qno}}. {{detail.questions.title
+                                                    }}</b> &nbsp;&nbsp;({{detail.questions.score}}分)&nbsp;&nbsp;
+                                                <template v-if="detail.questions.answer == detail.yourAnswer"><i
+                                                        class="layui-icon">&#xe605;</i></template>
+                                                <template v-if="detail.questions.answer != detail.yourAnswer"><i
+                                                        class="layui-icon">&#x1006;</i></template>
+                                                <span class="badge badge-primary"
+                                                    style="color: blue">正解：{{detail.questions.answer}}</span>
+                                                <span class="badge badge-primary"
+                                                    style="color: red">，答题：{{detail.yourAnswer}}</span>
+                                                <span class="badge badge-primary" style="color: red">
+                                                    <a href="javascript:;" @click="toZY(detail.questions.id)"
+                                                        title="质疑"><span class="layui-badge layui-bg-red">质疑</span></a>
+                                                </span>
+                                            </div>
+                                            <div class="layui-card-body">
+                                                <table class="layui-table" lay-size="sm" lay-skin="nob">
+                                                    <tbody>
+                                                        <tr>
+                                                            <td style="width: 30px">
+                                                                <el-radio
+                                                                    v-for="questionDetail in detail.questions.questionsDetailList"
+                                                                    v-model="resultQuestion['resultQuestion'+detail.questions.id]"
+                                                                    :data-field="['resultQuestion'+detail.questions.id]"
+                                                                    :label="questionDetail.options"><span>
+                                                                        {{questionDetail.options}}.
+                                                                        {{questionDetail.content}}</span>
+                                                                </el-radio>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="color: red">解析：{{detail.questions.jx}}</td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+
+                                                <br />
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
+                                <legend>填空题({{exam.papers.tktList.length}}道)</legend>
+                            </fieldset>
+
+                            <div style="padding: 20px; background-color: #F2F2F2;"
+                                v-for="detail in exam.papers.tktList">
+                                <div class="layui-row layui-col-space15">
+                                    <div class="layui-col-md12">
+                                        <div class="layui-card">
+                                            <div class="layui-card-header"
+                                                style="word-wrap:break-word;word-break:break-all;height: auto">
+                                                <b>{{detail.qno}}. {{detail.questions.title
+                                                    }}</b>
+                                                &nbsp;&nbsp;({{detail.questions.score}}分)&nbsp;&nbsp;得分:{{detail.jdtscore}}
+
+                                                <span class="badge badge-primary" style="color: red">
+                                                    <a href="javascript:;" @click="toZY(detail.questions.id)"
+                                                        title="质疑"><span class="layui-badge layui-bg-red">质疑</span></a>
+                                                </span>
+                                            </div>
+                                            <div class="layui-card-body">
+                                                <table class="layui-table" lay-size="sm" lay-skin="nob">
+                                                    <tbody>
+                                                        <tr>
+                                                            <td style="width: 30px">
+                                                                <b>你的答案：</b>{{detail.questions.answer}}
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="color: red">
+                                                                <b>标准答案：</b>{{detail.questions.answer}}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="color: red"><b>解析：</b>{{detail.questions.jx}}
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+
+                                                <br />
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
+                                <legend>简答题({{exam.papers.jdtList.length}}道)</legend>
+                            </fieldset>
+
+                            <div style="padding: 20px; background-color: #F2F2F2;"
+                                v-for="detail in exam.papers.jdtList">
+                                <div class="layui-row layui-col-space15">
+                                    <div class="layui-col-md12">
+                                        <div class="layui-card">
+                                            <div class="layui-card-header"
+                                                style="word-wrap:break-word;word-break:break-all;height: auto">
+                                                <b>{{detail.qno}}. {{detail.questions.title
+                                                    }}</b>
+                                                &nbsp;&nbsp;({{detail.questions.score}}分)&nbsp;&nbsp;得分:{{detail.jdtscore}}
+                                                <span class="badge badge-primary" style="color: red">
+                                                    <a href="javascript:;" @click="toZY(detail.questions.id)"
+                                                        title="质疑"><span class="layui-badge layui-bg-red">质疑</span></a>
+                                                </span>
+                                            </div>
+                                            <div class="layui-card-body">
+                                                <table class="layui-table" lay-size="sm" lay-skin="nob">
+                                                    <tbody>
+                                                        <tr>
+                                                            <td style="width: 30px">
+                                                                <b>你的答案：</b>{{detail.questions.answer}}
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="color: red">
+                                                                <b>标准答案：</b>{{detail.questions.answer}}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="color: red"><b>解析：</b>{{detail.questions.jx}}
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+
+                                                <br />
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+
+
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+
+    </div>
+    <div id="indexfooter"></div>
+
+    <script src="js/jquery-1.11.0.min.js" type="text/javascript"></script>
+    <script src="js/jquery.SuperSlide.2.1.js" type="text/javascript"></script>
+    <script src="js/common.js"></script>
+    <script type="text/javascript">
+        jQuery(".banner").slide({
+            titCell: ".hd ul",
+            mainCell: ".bd ul",
+            effect: "fold",
+            autoPlay: true,
+            autoPage: true,
+            trigger: "click"
+        });
+        jQuery(".notice").slide({ mainCell: ".bd ul", autoPage: true, effect: "top", autoPlay: true, vis: 1 });
+        jQuery(".schoolmate .b_wrap").slide({
+            titCell: ".hd ul",
+            mainCell: ".bd ul",
+            autoPage: true,
+            effect: "left",
+            autoPlay: true,
+            vis: 5,
+            trigger: "click"
+        });
+    </script>
+    <style>
+        .copyrights {
+            text-indent: -9999px;
+            height: 0;
+            line-height: 0;
+            font-size: 0;
+            overflow: hidden;
+        }
+    </style>
+    <div class="copyrights">
+        Collect from <a href="http://www.cssmoban.com/" title="网站模板">模板之家</a>
+        <a href="https://www.chazidian.com/" title="查字典">查字典</a>
+    </div>
+</body>
+
+<script>
+    var qs = Qs
+    var id = UrlParam.paramValues("id") == null ? 0 : UrlParam.paramValues("id").toString()
+    var vue = new Vue({
+        el: "#app",
+        data: { //函数对象：用来接收数据(数据承载模型)
+            exam: {
+                papers: {
+                    courses: {},
+                    singleList: [],
+                    multipleList: [],
+                    judgmentalList: [],
+                    jdtList: [],
+                    questions: {
+                        questionsDetailList: [],
+                    },
+                }
+            },
+            resultQuestion: {},
+            id: id,
+            sessionmember: '',
+            aiAnalysisResult: '',
+            aiAnalysisType: 0,
+            isLoading: false
+        },
+        methods: {
+            // 请求AI分析
+            requestAIAnalysis(type) {
+                this.isLoading = true;
+                this.aiAnalysisType = type;
+                this.aiAnalysisResult = '';
+
+                // 构建错题数据
+                let wrongQuestions = [];
+
+                // 收集单选题错题
+                this.exam.papers.singleList.forEach(question => {
+                    if (question.questions.answer !== question.yourAnswer) {
+                        wrongQuestions.push({
+                            title: question.questions.title,
+                            options: question.questions.questionsDetailList.map(detail =>
+                                `${detail.options}. ${detail.content}`).join("\n"),
+                            correctAnswer: question.questions.answer,
+                            yourAnswer: question.yourAnswer,
+                            analysis: question.questions.jx
+                        });
+                    }
+                });
+
+                // 收集多选题错题
+                this.exam.papers.multipleList.forEach(question => {
+                    if (question.questions.answer !== question.yourAnswer) {
+                        wrongQuestions.push({
+                            title: question.questions.title,
+                            options: question.questions.questionsDetailList.map(detail =>
+                                `${detail.options}. ${detail.content}`).join("\n"),
+                            correctAnswer: question.questions.answer,
+                            yourAnswer: question.yourAnswer,
+                            analysis: question.questions.jx
+                        });
+                    }
+                });
+
+                // 收集判断题错题
+                this.exam.papers.judgmentalList.forEach(question => {
+                    if (question.questions.answer !== question.yourAnswer) {
+                        wrongQuestions.push({
+                            title: question.questions.title,
+                            correctAnswer: question.questions.answer,
+                            yourAnswer: question.yourAnswer,
+                            analysis: question.questions.jx
+                        });
+                    }
+                });
+
+                // 如果没有错题
+                if (wrongQuestions.length === 0) {
+                    this.isLoading = false;
+                    this.aiAnalysisResult = "恭喜你，本次考试没有错题！";
+                    return;
+                }
+
+                // 确定分析类型
+                let analysisType = "";
+                switch (type) {
+                    case 1: analysisType = "errorAnalysis"; break;       // 错题分析
+                    case 2: analysisType = "weaknessAnalysis"; break;    // 薄弱点分析
+                    case 3: analysisType = "learningMethod"; break;      // 学习方法推荐
+                }
+
+                // 构建请求数据
+                const wrongQuestionsData = JSON.stringify(wrongQuestions);
+                axios.post('api/sparkAI', {
+                    prompt: wrongQuestionsData,
+                    analysisType: analysisType
+                })
+                    .then(response => {
+                        this.isLoading = false;
+                        if (response.data.code === 0) {
+                            // 将AI返回的文本中的换行符转换为<br>标签
+                            let formattedResult = response.data.data.replace(/\n/g, '<br>');
+                            this.aiAnalysisResult = formattedResult;
+                        } else {
+                            this.aiAnalysisResult = "AI分析失败：" + response.data.message;
+                        }
+                    })
+                    .catch(error => {
+                        this.isLoading = false;
+                        this.aiAnalysisResult = "请求失败：" + error.message;
+                    });
+            },
+            execChecked() {
+                this.$forceUpdate()
+            },
+            get_member() {
+                axios.post('member/checkMember').then(response => {
+                    if (response.data.status == 110) {
+                        this.sessionmember = response.data.data
+                    } else {
+                        this.sessionmember = ''
+                        parent.location.replace("index.html")
+                    }
+                })
+            },
+            show() {
+                axios.post('exam/get', qs.stringify({
+                    id: this.id,
+                })).then(response => {
+                    this.exam = response.data.data
+                    console.log(this.exam)
+                    this.exam.papers.multipleList.forEach((item, index) => {
+                        Vue.set(vue.resultQuestion, "resultQuestion" + item.questions.id, [])
+
+                    });
+                }).catch(error => {
+                    console.log(error)
+                })
+            },
+            toZY(id) {
+                var index = layer.open({
+                    title: "题目质疑",
+                    type: 2,
+                    area: ['1150px', '750px'],
+                    maxmin: true,
+                    content: "questionszy.html?id=" + id
+                })
+            }
+
+        },
+
+        created: function () {
+            this.get_member()
+            this.show()
+        },
+    });
+
+
+    window.onload = function () {
+        $("#indexheader").load("header.html")
+        $("#indexfooter").load("footer.html")
+    }
+</script>
+
+</html>

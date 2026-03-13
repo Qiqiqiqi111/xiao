@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <meta charset="utf-8">
+    <meta name="author" content="order by dede58.com"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="renderer" content="webkit">
+
+    <title>后台管理系统</title>
+    <meta name="keywords" content="H+后台主题,后台bootstrap框架,会员中心主题,后台HTML,响应式后台">
+    <meta name="description" content="H+是一个完全响应式，基于Bootstrap3最新版本开发的扁平化主题，她采用了主流的左右两栏式布局，使用了Html5+CSS3等现代技术">
+
+    <link href="css/bootstrap.min.css?v=3.4.0" rel="stylesheet">
+    <link href="font-awesome/css/font-awesome.css?v=4.3.0" rel="stylesheet">
+    <link href="css/plugins/iCheck/custom.css" rel="stylesheet">
+    <link href="css/animate.css" rel="stylesheet">
+    <link href="css/style.css?v=2.2.0" rel="stylesheet">
+    <link rel="stylesheet" href="../layui/css/layui.css"  media="all">
+
+    <script src="js/jquery-2.1.1.min.js"></script>
+    <script type="text/javascript" src="../axios/vue.js"></script>
+    <script type="text/javascript" src="../axios/getUrlParams.js"></script>
+    <script type="text/javascript" src="../axios/axios.min.js"></script>
+    <script type="text/javascript" src="../axios/qs.js"></script>
+    <script type="text/javascript" src="../layer/layer.js"></script>
+    <script src="../layui/layui.js" charset="utf-8"></script>
+
+
+    <link rel="stylesheet" href="../kindeditor/themes/default/default.css" />
+    <link rel="stylesheet" href="../kindeditor/plugins/code/prettify.css" />
+    <script charset="utf-8" src="../kindeditor/plugins/code/prettify.js"></script>
+    <script charset="utf-8" src="../kindeditor/kindeditor-all.js"></script>
+    <script charset="utf-8" src="../kindeditor/lang/zh-CN.js"></script>
+    <script>
+        KindEditor.ready(function(K) {
+            window.editor = K.create('#editor_id');
+        });
+    </script>
+    <script>
+        KindEditor.ready(function(K) {
+            K.create('textarea[name="content"]', {
+                uploadJson : '../kindeditor/jsp/upload_json.jsp',
+                fileManagerJson : '../kindeditor/jsp/file_manager_json.jsp',
+                allowFileManager : true,
+                allowImageUpload : true,
+                autoHeightMode : true,
+                afterCreate : function() {this.loadPlugin('autoheight');},
+                afterBlur : function(){ this.sync(); }  //Kindeditor下获取文本框信息
+            });
+        });
+    </script>
+</head>
+
+<body bgcolor="transparent" style='background:transparent'>
+<div class="col-lg-12" id="app">
+    <div class="ibox float-e-margins">
+        <div class="ibox-title">
+            <h5>论坛管理</h5>
+            <div class="ibox-tools">
+                <a class="collapse-link">
+                    <i class="fa fa-chevron-up"></i>
+                </a>
+                <a class="dropdown-toggle" data-toggle="dropdown" href="table_basic.html#">
+                    <i class="fa fa-wrench"></i>
+                </a>
+                <ul class="dropdown-menu dropdown-user">
+                    <li><a href="table_basic.html#">选项1</a>
+                    </li>
+                    <li><a href="table_basic.html#">选项2</a>
+                    </li>
+                </ul>
+                <a class="close-link">
+                    <i class="fa fa-times"></i>
+                </a>
+            </div>
+        </div>
+        <div class="ibox-content">
+
+            <div class="row wrapper border-bottom white-bg page-heading">
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <table class="table table-bordered">
+                            <tr>
+                                <td><h3>{{bbs.title}}</h3></td>
+                            </tr>
+                            <tr>
+                                <td>发布者：{{bbs.member.tname}}&nbsp;&nbsp;&nbsp;发布日期：{{bbs.savetime}}</td>
+                            </tr>
+                            <tr>
+                                <td><p v-html="bbs.content"></p></td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <table class="table table-bordered">
+                                        <tr v-for="bbsreply in bbsreplylist">
+                                            <td>{{bbsreply.member.tname}}</td>
+                                            <td>{{bbsreply.savetime}}</td>
+                                            <td>{{bbsreply.content}}</td>
+                                            <td><button class="btn btn-xs btn-danger" type="button" @click="del(bbsreply.id)"><i class="fa fa-bitbucket"></i> 删除</button></td>
+                                        </tr>
+                                        <tr><td colspan="4"><div id="laypage" style="text-align:center"></div></td></tr>
+                                    </table>
+                                </td>
+                            </tr>
+                        </table>
+
+
+
+                    </div>
+                    <div class="form-group">
+                        <!--<div class="col-sm-12 col-sm-offset-3">-->
+                            <!--<button class="btn btn-primary" type="submit" @click="save()">保存内容</button>-->
+                            <button class="btn btn-white" type="submit" @click="cancel()">返回</button>
+                        <!--</div>-->
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+</body>
+<!-- Mainly scripts -->
+<script src="js/bootstrap.min.js?v=3.4.0"></script>
+<script src="js/plugins/metisMenu/jquery.metisMenu.js"></script>
+<script src="js/plugins/slimscroll/jquery.slimscroll.min.js"></script>
+
+<!-- Peity -->
+<script src="js/plugins/peity/jquery.peity.min.js"></script>
+
+<!-- Custom and plugin javascript -->
+<script src="js/hplus.js?v=2.2.0"></script>
+<script src="js/plugins/pace/pace.min.js"></script>
+
+<!-- iCheck -->
+<script src="js/plugins/iCheck/icheck.min.js"></script>
+
+<!-- Peity -->
+<script src="js/demo/peity-demo.js"></script>
+
+<script>
+
+    function up(tt) {
+        layer.open({
+            type: 2,
+            title: '上传文件',
+            shadeClose: true,
+            shade: false,
+            maxmin: true, //开启最大化最小化按钮
+            area: ['450px', '200px'],
+            content: '../upload.jsp?Result=' + tt
+        });
+    }
+
+
+    var qs = Qs
+    var id = UrlParam.paramValues("id").toString()
+    var vm = new Vue({
+        el: '#app',
+        data: {
+            name: "",
+            bbs:"",
+            bbsreplylist:[],
+            id:id,
+
+            pageNum: 1, //设置首页页码
+            pageSize: 5,  //设置一页显示的条数
+            total: 0,    //总条数
+            pages: 1 //一共多少页
+        },
+        mounted() {
+            this.show()
+            this.getData();
+        },
+        methods: {
+            show(){
+                axios.post('../bbs/get',qs.stringify({
+                    id:this.id,
+                })).then(response =>{
+                    this.bbs = response.data.data
+                    this.name = this.bbs.name
+                }).catch(error =>{
+                    console.log(error)
+                })
+            },
+            getData: function () {
+                axios.post('../bbsreply/selectPage',qs.stringify({
+                    bbsid:this.id,
+                    fid:0,
+                    start: this.pageNum,
+                    limit: this.pageSize
+                })).then(res => {
+                    this.bbsreplylist = res.data.data.content;
+                    this.total = res.data.data.totalSize;  //设置总条数
+                    this.pages = res.data.data.totalPages;
+                    if (this.pageNum == 1) {
+                        this.showPage();
+                    }
+                }).catch(error => {
+                    console.log(error);
+                })
+            },
+            showPage: function () {
+                layui.use('laypage', function () {
+                    let laypage = layui.laypage;
+                    //执行一个laypage实例
+                    laypage.render({
+                        elem: 'laypage',  //注意laypage是 ID，不用加 # 号
+                        count: vm.total, //数据总数，从服务端得到
+                        limit: vm.pageSize,   //每页条数设置
+                        limits: [10, 20, 30],			//可选每页显示条数
+                        curr: 1,                      //起始页
+                        groups: 3,                     //连续页码个数
+                        prev: '上一页',               //上一页文本
+                        next: '下一页',                //下一页文本
+                        first: 1,                    //首页文本
+                        last: vm.pages,                   //尾页文本
+                        layout: ['prev', 'page', 'next', 'limit', 'refresh', 'skip'],
+                        jump: function (obj, first) {  //触发分页后的回调
+                            //obj包含了当前分页的所有参数，第一次加载first为true
+                            console.log(obj.curr); //得到当前页，以便向服务端请求对应页的数据。
+                            console.log(obj.limit); //得到每页显示的条数
+                            vm.pageNum = obj.curr;  //改变当前页码
+                            vm.pageSize = obj.limit;
+                            //首次不执行，一定要加此判断，否则初始时会无限刷新
+                            if (!first) {
+                                vm.getData();  //加载数据
+                            }
+                        }
+                    });
+                });
+            },
+            del: function (id) {
+                layer.confirm('确认删除？', {
+                    title: '操作询问',
+                    btn: ['是的', '容我考虑一下'], //按钮
+                    anim: 4,
+                    offset: '100px'
+                },function (){
+                    axios.post('../bbsreply/delete', qs.stringify({
+                        id: id,
+                    })).then(response => {
+                        vm.getData();
+                        layer.closeAll()
+                    }).catch(error => {
+                        console.log(error)
+                    })
+                })
+
+
+            },
+
+            cancel() {
+                history.go(-1)
+            },
+
+
+        }
+    });
+</script>
+
+</html>

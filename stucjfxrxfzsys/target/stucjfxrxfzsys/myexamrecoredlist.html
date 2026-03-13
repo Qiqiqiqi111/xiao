@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta name="keywords" content="基于deepseek的弱项分析" />
+    <meta name="description" content="基于deepseek的弱项分析" />
+    <title>基于deepseek的弱项分析</title>
+    <link rel="stylesheet" type="text/css" href="css/style.css" />
+    <link rel="stylesheet" type="text/css" href="css/popup.css" />
+
+    <link rel="stylesheet" href="layui/css/layui.css">
+
+    <script src="admin/js/jquery-2.1.1.min.js"></script>
+    <script type="text/javascript" src="axios/vue.js"></script>
+    <script type="text/javascript" src="axios/axios.min.js"></script>
+    <script type="text/javascript" src="axios/qs.js"></script>
+    <script type="text/javascript" src="axios/getUrlParams.js"></script>
+    <script type="text/javascript" src="layer/layer.js"></script>
+    <script src="layui/layui.js" charset="utf-8"></script>
+</head>
+
+<body>
+    <div id="indexheader"></div>
+
+    <div id="app">
+        <!--inside content start-->
+        <div class="inside_wrap">
+            <div class="inside_con">
+                <div class="adr">
+                    <a href="index.html">首页</a>&nbsp;>&nbsp;用户相关&nbsp;>&nbsp;考试记录
+                </div>
+                <div class="inside_box">
+                    <div class="sidemenu fl">
+                        <div class="s_title">用户相关</div>
+                        <ul>
+                            <li>答题正确率：{{sessionmember.zql}}</li>
+                            <li><a href="personal.html">个人资料</a></li>
+                            <li><a href="myFavcourses.html">收藏课程</a></li>
+                            <li><a href="mybbslist.html">我的话题</a></li>
+                            <li class="on"><a href="myexamrecoredlist.html">考试记录</a></li>
+                            <li><a href="erroqstlist.html">错题记录</a></li>
+                            <li><a href="qzylist.html">质疑记录</a></li>
+                        </ul>
+                    </div>
+                    <div class="topic_wrap fr">
+                        <div class="t_label">
+                            <div class="search" style="width: 500px">
+                                <select class="input_tp" id="courseid" name="courseid" v-model="courseid">
+                                    <option value="">请选择科目</option>
+                                    <option v-for="courses in courseslist" :value="courses.id">{{courses.name}}</option>
+                                </select>
+                                <select class="input_tp" id="type" name="type" v-model="type">
+                                    <option value="">请选择类别</option>
+                                    <option value="2">作业</option>
+                                    <option value="3">考试</option>
+                                </select>
+                                <!--                            <input type="text" name="paperTitle" id="paperTitle" v-model="paperTitle" placeholder="请输入标题" class="input_tp"/>-->
+
+                                <button type="button" class="btn" @click="getData()">搜索</button>
+                            </div>
+
+                        </div>
+                        <!--examlist-->
+
+
+                        <!--<div class="ic_wrap" style="width: 100%;padding: 0px 0px;">-->
+                        <table class="layui-table" lay-size="sm">
+                            <thead>
+                                <tr>
+                                    <td>课程</td>
+                                    <td>试卷标题</td>
+                                    <td>考试类别</td>
+                                    <td>总分</td>
+                                    <td>及格线</td>
+                                    <td>批改状态</td>
+                                    <td>得分/满分</td>
+                                    <td>排名</td>
+                                    <td>分析</td>
+                                    <td>状态</td>
+                                    <td>操作</td>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="exam in examlist">
+                                    <td>《{{exam.papers.courses.name}}》</td>
+                                    <td>{{exam.papers.paperTitle}}</td>
+                                    <td>{{exam.type == '1'?'章节考试':exam.type == '2'?'作业':'考试'}}</td>
+                                    <td>{{exam.papers.totalScore}}分</td>
+                                    <td>{{exam.papers.totalScore * 0.6 | numFilter}}分</td>
+                                    <td>{{exam.pgstatus}}</td>
+                                    <td>{{exam.score}}分 / {{exam.score/100}}分</td>
+                                    <td>{{exam.pm}}</td>
+                                    <td><button class="layui-btn layui-btn-xs layui-border-blue" type="button"
+                                            @click="toViewTJ(exam.id,exam.type)"> 查看</button></td>
+                                    <td>{{exam.pgstatus}}</td>
+                                    <td>
+                                        <button class="layui-btn layui-btn-xs"
+                                            @click="showDetail(exam.id)">查看详情</button>
+                                        <button class="layui-btn layui-btn-xs layui-btn-normal"
+                                            @click="goToAnalysis(exam.id)">AI分析</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="11">
+                                        <div id="laypage" style="text-align:center"></div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <!--</div>-->
+                    </div>
+                    <div class="clear"></div>
+                </div>
+            </div>
+        </div>
+
+
+
+    </div>
+    <div id="indexfooter"></div>
+
+    <script src="js/jquery-1.11.0.min.js" type="text/javascript"></script>
+    <script src="js/jquery.SuperSlide.2.1.js" type="text/javascript"></script>
+    <script src="js/common.js"></script>
+    <script type="text/javascript">
+        jQuery(".banner").slide({
+            titCell: ".hd ul",
+            mainCell: ".bd ul",
+            effect: "fold",
+            autoPlay: true,
+            autoPage: true,
+            trigger: "click"
+        });
+        jQuery(".notice").slide({ mainCell: ".bd ul", autoPage: true, effect: "top", autoPlay: true, vis: 1 });
+        jQuery(".schoolmate .b_wrap").slide({
+            titCell: ".hd ul",
+            mainCell: ".bd ul",
+            autoPage: true,
+            effect: "left",
+            autoPlay: true,
+            vis: 5,
+            trigger: "click"
+        });
+    </script>
+    <style>
+        .copyrights {
+            text-indent: -9999px;
+            height: 0;
+            line-height: 0;
+            font-size: 0;
+            overflow: hidden;
+        }
+    </style>
+    <div class="copyrights">
+        Collect from <a href="http://www.cssmoban.com/" title="网站模板">模板之家</a>
+        <a href="https://www.chazidian.com/" title="查字典">查字典</a>
+    </div>
+</body>
+
+<script>
+    var qs = Qs
+    var id = 1
+    let vm = new Vue({
+        el: "#app",
+        data: { //函数对象：用来接收数据(数据承载模型)
+            paperTitle: '',
+            examlist: [],
+            courseid: '',
+            courseslist: [],
+            type: '',
+            pageNum: 1, //设置首页页码
+            pageSize: 10,  //设置一页显示的条数
+            total: 0,    //总条数
+            pages: 1, //一共多少页
+            sessionmember: '',
+        },
+        mounted() {
+
+        },
+        methods: {
+            get_member() {
+                axios.post('member/checkMember').then(response => {
+                    if (response.data.status == 110) {
+                        this.sessionmember = response.data.data
+                        this.getData()
+                        this.getcourseslist()
+                    } else {
+                        this.sessionmember = ''
+                        parent.location.replace("index.html")
+
+                    }
+                })
+            },
+            getData: function () {
+                axios.post('exam/selectPage', qs.stringify({
+                    type: this.type,
+                    studentid: this.sessionmember.id,
+                    paperTitle: this.paperTitle,
+                    courseid: this.courseid,
+                    start: this.pageNum,
+                    limit: this.pageSize
+                })).then(res => {
+                    this.examlist = res.data.data.content;
+                    this.total = res.data.data.totalSize;  //设置总条数
+                    this.pages = res.data.data.totalPages;
+                    if (this.pageNum == 1) {
+                        this.showPage();
+                    }
+                }).catch(error => {
+                    console.log(error);
+                })
+            },
+            showPage: function () {
+                layui.use('laypage', function () {
+                    let laypage = layui.laypage;
+                    //执行一个laypage实例
+                    laypage.render({
+                        elem: 'laypage',  //注意laypage是 ID，不用加 # 号
+                        count: vm.total, //数据总数，从服务端得到
+                        limit: vm.pageSize,   //每页条数设置
+                        limits: [10, 20, 30],			//可选每页显示条数
+                        curr: 1,                      //起始页
+                        groups: 3,                     //连续页码个数
+                        prev: '上一页',               //上一页文本
+                        next: '下一页',                //下一页文本
+                        first: 1,                    //首页文本
+                        last: vm.pages,                   //尾页文本
+                        layout: ['prev', 'page', 'next', 'limit', 'refresh', 'skip'],
+                        jump: function (obj, first) {  //触发分页后的回调
+                            //obj包含了当前分页的所有参数，第一次加载first为true
+                            console.log(obj.curr); //得到当前页，以便向服务端请求对应页的数据。
+                            console.log(obj.limit); //得到每页显示的条数
+                            vm.pageNum = obj.curr;  //改变当前页码
+                            vm.pageSize = obj.limit;
+                            //首次不执行，一定要加此判断，否则初始时会无限刷新
+                            if (!first) {
+                                vm.getData();  //加载数据
+                            }
+                        }
+                    });
+                });
+            },
+
+            getcourseslist: function () {
+                axios.post('courses/selectAllByMajorid', qs.stringify({
+                    majorid: this.sessionmember.majorsid
+                })).then(res => {
+                    this.courseslist = res.data.data
+                }).catch(error => {
+                    console.log(error)
+                })
+            },
+            toView(id) {
+                location.href = "examView.html?id=" + id
+            },
+            toViewTJ(id, type) {
+                var index = layer.open({
+                    title: "成绩分析",
+                    type: 2,
+                    area: ['1100px', '600px'],
+                    maxmin: true,
+                    content: "admin/cjfx.html?id=" + id + "&type=" + type
+                })
+            },
+            showDetail(id) {
+                location.href = "examView.html?id=" + id
+            },
+            goToAnalysis(id) {
+                // 跳转到AI分析页面，带上考试ID
+                window.location.href = "aiAnalysis.html?examId=" + id;
+            }
+        },
+        filters: {
+            numFilter(value) {
+                // 截取当前数据到小数点后两位
+                let realVal = parseFloat(value).toFixed(2)
+                return realVal
+            }
+        },
+        created: function () {
+            this.get_member()
+        },
+    });
+
+    window.onload = function () {
+        $("#indexheader").load("header.html")
+        $("#indexfooter").load("footer.html")
+    }
+</script>
+
+</html>

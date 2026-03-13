@@ -1,0 +1,2 @@
+2025-11-29 23:38:13.279 [http-nio-8088-exec-8] ERROR com.it.service.impl.SysLogAspect - 日誌記錄異常，請檢查返回值是否是Map <String, Object>類型
+2025-11-29 23:38:17.922 [http-nio-8088-exec-10] ERROR com.it.service.impl.SysLogAspect - 日誌記錄異常，請檢查返回值是否是Map <String, Object>類型

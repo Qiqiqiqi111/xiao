@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>SparkAI测试页面</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <script src="admin/js/jquery-2.1.1.min.js"></script>
+    <script src="js/spark-api.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            padding: 0;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        textarea {
+            width: 100%;
+            height: 100px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            resize: vertical;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background-color: #f9f9f9;
+            min-height: 100px;
+        }
+        .status {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 4px;
+            text-align: center;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        .loading {
+            text-align: center;
+            margin-top: 20px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>SparkAI接口测试</h1>
+        
+        <div class="status" id="status"></div>
+        
+        <div class="form-group">
+            <label for="promptInput">输入问题或提示:</label>
+            <textarea id="promptInput" placeholder="输入您的问题..."></textarea>
+        </div>
+        
+        <button id="sendButton">发送请求</button>
+        
+        <div class="loading" id="loader">
+            <p>处理中，请稍候...</p>
+        </div>
+        
+        <div class="form-group">
+            <label for="resultOutput">结果:</label>
+            <div class="result" id="resultOutput"></div>
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            // 测试按钮点击事件
+            $('#sendButton').click(function() {
+                const prompt = $('#promptInput').val().trim();
+                
+                if (!prompt) {
+                    alert('请输入问题或提示！');
+                    return;
+                }
+                
+                // 显示加载状态
+                $('#resultOutput').text('正在处理请求...');
+                $('#sendButton').prop('disabled', true);
+                $('#loader').show();
+                
+                // 调用SparkAPI
+                SparkAPI.customQuestion(prompt, function(error, result) {
+                    $('#loader').hide();
+                    $('#sendButton').prop('disabled', false);
+                    
+                    if (error) {
+                        $('#resultOutput').text('错误: ' + error);
+                        $('#status').text('请求失败').removeClass('success').addClass('error').show();
+                    } else {
+                        $('#resultOutput').text(result);
+                        $('#status').text('请求成功').removeClass('error').addClass('success').show();
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html> 

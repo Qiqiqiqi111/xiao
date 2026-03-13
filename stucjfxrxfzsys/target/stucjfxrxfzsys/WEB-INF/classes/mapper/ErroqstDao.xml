@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.it.dao.ErroqstDao">
+    <!-- 结果集 -->
+    <resultMap type="com.it.entity.Erroqst" id="ErroqstMap">
+        <result property="id" column="id"/>
+        <result property="memberid" column="memberid"/>
+        <result property="questionid" column="questionid"/>
+        <result property="istrue" column="istrue"/>
+        <result property="note" column="note"/>
+
+    </resultMap>
+
+    <!-- 基本字段 -->
+    <sql id="Base_Column_List">
+        *
+    </sql>
+
+    <!-- 查询单个 -->
+    <select id="selectById" resultMap="ErroqstMap">
+        select
+        <include refid="Base_Column_List"/>
+        from erroqst
+        where id = #{id}
+    </select>
+
+    <!-- 查询全部 -->
+    <select id="selectAll" resultMap="ErroqstMap">
+        select
+        <include refid="Base_Column_List"/>
+        from erroqst
+    </select>
+
+    <!--通过实体作为筛选条件查询-->
+    <select id="selectList" resultMap="ErroqstMap">
+        select
+        <include refid="Base_Column_List"/>
+        from erroqst
+        <where>
+            <if test="id != null">
+                and id = #{id}
+            </if>
+            <if test="memberid != null">
+                and memberid = #{memberid}
+            </if>
+            <if test="questionid != null">
+                and questionid = #{questionid}
+            </if>
+            <if test="istrue != null and istrue != ''">
+                and istrue = #{istrue}
+            </if>
+        </where>
+        order by id desc
+    </select>
+
+    <!-- 新增所有列 -->
+    <insert id="insert" keyProperty="id" useGeneratedKeys="true">
+        insert into erroqst(id, memberid, questionid, istrue)
+        values ( #{id}, #{memberid}, #{questionid}, #{istrue})
+    </insert>
+
+    <!-- 批量新增 -->
+    <insert id="batchInsert">
+        insert into erroqst(id, memberid, questionid, istrue)
+        values
+        <foreach collection="erroqsts" item="item" index="index" separator=",">
+            (
+            #{item.id}, #{item.memberid}, #{item.questionid}, #{item.istrue} )
+        </foreach>
+    </insert>
+
+    <!-- 通过主键修改数据 -->
+    <update id="update">
+        update stucjfxrxfzsys_db.erroqst
+        <set>
+            <if test="memberid != null">
+                memberid = #{memberid},
+            </if>
+            <if test="questionid != null">
+                questionid = #{questionid},
+            </if>
+            <if test="istrue != null and istrue != ''">
+                istrue = #{istrue},
+            </if>
+            <if test="note != null and note != ''">
+                note = #{note},
+            </if>
+
+        </set>
+        where id = #{id}
+    </update>
+
+    <!--通过主键删除-->
+    <delete id="deleteById">
+        delete from erroqst where id = #{id}
+    </delete>
+
+    <!-- 总数 -->
+    <select id="count" resultType="int">
+        select count(*) from erroqst
+    </select>
+</mapper>

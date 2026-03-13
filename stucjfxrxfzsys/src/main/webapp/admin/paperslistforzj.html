@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <meta charset="utf-8">
+    <meta name="author" content="order by dede58.com"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="renderer" content="webkit">
+
+    <title>后台管理系统</title>
+    <meta name="keywords" content="H+后台主题,后台bootstrap框架,会员中心主题,后台HTML,响应式后台">
+    <meta name="description" content="H+是一个完全响应式，基于Bootstrap3最新版本开发的扁平化主题，她采用了主流的左右两栏式布局，使用了Html5+CSS3等现代技术">
+
+    <link href="css/bootstrap.min.css?v=3.4.0" rel="stylesheet">
+    <link href="font-awesome/css/font-awesome.css?v=4.3.0" rel="stylesheet">
+    <link href="css/plugins/iCheck/custom.css" rel="stylesheet">
+    <link href="css/animate.css" rel="stylesheet">
+    <link href="css/style.css?v=2.2.0" rel="stylesheet">
+    <link rel="stylesheet" href="../layui/css/layui.css" media="all">
+    <link rel="stylesheet" href="../layer/layui.css" media="all">
+
+    <script src="js/jquery-2.1.1.min.js"></script>
+    <script type="text/javascript" src="../axios/vue.js"></script>
+    <script type="text/javascript" src="../axios/axios.min.js"></script>
+    <script type="text/javascript" src="../axios/qs.js"></script>
+    <script type="text/javascript" src="../layer/layer.js"></script>
+    <script src="../layui/layui.js" charset="utf-8"></script>
+</head>
+
+<body bgcolor="transparent" style='background:transparent'>
+<div class="col-lg-12" id="app">
+    <div class="ibox float-e-margins">
+        <div class="ibox-title">
+            <h5>章节试卷管理</h5>
+            <div class="ibox-tools">
+                <a class="collapse-link">
+                    <i class="fa fa-chevron-up"></i>
+                </a>
+                <a class="dropdown-toggle" data-toggle="dropdown" href="table_basic.html#">
+                    <i class="fa fa-wrench"></i>
+                </a>
+                <ul class="dropdown-menu dropdown-user">
+                    <li><a href="table_basic.html#">选项1</a>
+                    </li>
+                    <li><a href="table_basic.html#">选项2</a>
+                    </li>
+                </ul>
+                <a class="close-link">
+                    <i class="fa fa-times"></i>
+                </a>
+            </div>
+        </div>
+        <div class="ibox-content">
+            <div class="row">
+                <!--<div class="col-sm-5 m-b-xs">-->
+                <!--<select class="input-sm form-control input-s-sm inline">-->
+                <!--<option value="0">请选择</option>-->
+                <!--<option value="1">选项1</option>-->
+                <!--<option value="2">选项2</option>-->
+                <!--<option value="3">选项3</option>-->
+                <!--</select>-->
+                <!--</div>-->
+                <!--<div class="col-sm-4 m-b-xs">-->
+                <!--<div data-toggle="buttons" class="btn-group">-->
+                <!--<label class="btn btn-sm btn-white">-->
+                <!--<input type="radio" id="option1" name="options">天</label>-->
+                <!--<label class="btn btn-sm btn-white active">-->
+                <!--<input type="radio" id="option2" name="options">周</label>-->
+                <!--<label class="btn btn-sm btn-white">-->
+                <!--<input type="radio" id="option3" name="options">月</label>-->
+                <!--</div>-->
+                <!--</div>-->
+                <div class="ibox-content">
+                    <div class="row">
+                        <div class="col-sm-2">
+                            <div class="input-group">
+                                <input type="text" v-model="paperTitle" placeholder="请输入关键字" class="input-sm form-control">
+                            </div>
+                        </div>
+
+
+
+                        <div class="col-sm-2 m-b-xs">
+                            <select class="input-sm form-control" v-model="courseid" name="courseid" style="width: 200px"  @change="getpassageslist">
+                                <option value="">请选择课程</option>
+                                <option v-for="courses in courseslist" :value="courses.id">{{courses.name}} </option>
+                            </select>
+                        </div>
+
+                        <div class="col-sm-2 m-b-xs">
+                            <select class="input-sm form-control" v-model="passagesid" name="passagesid" style="width: 200px">
+                                <option value="">请选择章节</option>
+                                <option v-for="passages in passageslist" :value="passages.id">{{passages.title}}</option>
+                            </select>
+                        </div>
+
+
+                        <div class="col-sm-2 m-b-xs">
+                            <select class="input-sm form-control" v-model="nycd" name="nycd" style="width: 200px">
+                                <option value="">请选择难易程度</option>
+                                <option value="1">简单</option>
+                                <option value="2">中等</option>
+                                <option value="3">复杂</option>
+                            </select>
+                        </div>
+
+
+                        <div class="col-sm-4">
+                            <div class="input-group">
+                                <span class="input-group-btn">
+                                    <button type="button" @click="getData()" class="btn btn-sm btn-primary"> 搜索</button>
+                                </span>
+<!--                                <span class="input-group-btn">-->
+<!--                                    <button type="button" class="btn btn-sm btn-primary"-->
+<!--                                            @click="add1()"> 随机组卷（章节试卷）</button>-->
+<!--                                </span>-->
+<!--                                <span class="input-group-btn">-->
+<!--                                    <button type="button" class="btn btn-sm btn-primary"-->
+<!--                                            @click="add()"> 随机组卷</button>-->
+<!--                                </span>-->
+<!--                                <span class="input-group-btn">-->
+<!--                                    <button type="button" class="btn btn-sm btn-primary"-->
+<!--                                            @click="add2()"> 手动组卷</button>-->
+<!--                                </span>-->
+
+                            </div>
+                        </div>
+                    </div>
+
+
+                </div>
+
+
+            </div>
+            <div class="table-responsive">
+                <table class="table table-bordered" >
+                    <thead>
+                    <tr>
+
+                        <th>课程</th>
+                        <th>章节</th>
+                        <th>试卷标题</th>
+                        <th>卷别</th>
+                        <td>难易程度</td>
+                        <th>考试时长(分钟)</th>
+                        <th>总分/及格线</th>
+                        <th>平均分</th>
+                        <th>组卷人</th>
+                        <th>操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr v-for="papers in paperslist">
+                        <!--<td>-->
+                        <!--<input type="checkbox" checked class="i-checks" name="input[]">-->
+                        <!--</td>-->
+                        <td>《{{papers.courses.name}}》</td>
+                        <td>{{papers.passages.title}}</td>
+                        <td>{{papers.paperTitle}}</td>
+                        <td>{{papers.type == '1'?'章节试卷':papers.type == '2'?'作业':'考试试卷'}}</td>
+                        <td>{{papers.nycd == '1'?'简单':papers.nycd==2?'中等':'复杂'}}</td>
+                        <td>{{papers.examMinute}}</td>
+                        <td>{{papers.totalScore}}/{{papers.totalScore * 0.6| numFilter}}分</td>
+                        <td>{{papers.pjScore}}</td>
+                        <td>{{papers.teacher.tname}}</td>
+                        <td>
+                            <button class="btn btn-xs btn-primary" type="button" @click="view(papers.id)"><i
+                                    class="fa fa-eye"></i> 预览
+                            </button>
+                            <button class="btn btn-xs btn-primary" type="button" @click="viewCjTj(papers.id)"><i class="fa fa-signal"></i>成绩统计
+                            </button>
+                            <button class="btn btn-xs btn-primary" type="button" @click="viewExam(papers.id)">学生考卷
+                            </button>
+                            <br/>
+                            <button v-if="papers.type=='1' || papers.type=='2'" class="btn btn-xs btn-primary" type="button" @click="edit2(papers.id)"><i
+                                    class="fa fa-paste"></i> 编辑
+                            </button>
+                            <button v-if="papers.type=='3'" class="btn btn-xs btn-primary" type="button" @click="edit(papers.id)"><i
+                                    class="fa fa-paste"></i> 编辑
+                            </button>
+                            <button class="btn btn-xs btn-danger" type="button" @click="del(papers.id)"><i
+                                    class="fa fa-bitbucket"></i> 删除
+                            </button>
+                        </td>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="10">
+                            <div id="laypage" style="text-align:center"></div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</div>
+</body>
+<!-- Mainly scripts -->
+<script src="js/bootstrap.min.js?v=3.4.0"></script>
+<script src="js/plugins/metisMenu/jquery.metisMenu.js"></script>
+<script src="js/plugins/slimscroll/jquery.slimscroll.min.js"></script>
+
+<!-- Peity -->
+<script src="js/plugins/peity/jquery.peity.min.js"></script>
+
+<!-- Custom and plugin javascript -->
+<script src="js/hplus.js?v=2.2.0"></script>
+<script src="js/plugins/pace/pace.min.js"></script>
+
+<!-- iCheck -->
+<script src="js/plugins/iCheck/icheck.min.js"></script>
+
+<!-- Peity -->
+<script src="js/demo/peity-demo.js"></script>
+
+<script>
+    $(document).ready(function () {
+        $('.i-checks').iCheck({
+            checkboxClass: 'icheckbox_square-green',
+            radioClass: 'iradio_square-green',
+        });
+    });
+</script>
+
+<script type="text/javascript">
+    var qs = Qs
+    let vm = new Vue({
+        el: "#app",
+        data: { //函数对象：用来接收数据(数据承载模型)
+            admin: '',
+            nycd:'',
+            paperslist: [],
+            courseslist: [],
+            courseid: '',
+            paperTitle: '',
+            passagesid:'',
+            passageslist:'',
+            pageNum: 1, //设置首页页码
+            pageSize: 10,  //设置一页显示的条数
+            total: 0,    //总条数
+            pages: 1 //一共多少页
+        },
+        methods: {
+            edit2: function (id) {
+                location.href = "papersedit2.html?id=" + id
+            },
+            get_admin() {
+                axios.post('../sysuser/checkadmin').then(response => {
+
+                    if (response.data.status == 110) {
+                        this.admin = response.data.data
+                        this.getData()
+                        // console.log("aa="+this.admin.uname)
+                    } else {
+                        parent.location.replace("login.html")
+
+                    }
+                })
+            },
+            add1: function () {
+                location.href = "papersadd1.html"
+            },
+            add: function () {
+                location.href = "papersadd.html"
+            },
+            add2: function () {
+                location.href = "papersadd.html"
+            },
+            edit: function (id) {
+                location.href = "papersedit.html?id=" + id
+            },
+            view: function (id) {
+                location.href = "papersview.html?id=" + id
+            },
+            viewExam: function (id) {
+                location.href = "examlist.html?paperid=" + id
+            },
+
+            del: function (id) {
+                layer.confirm('确认删除？', {
+                    title: '操作询问',
+                    btn: ['是的', '容我考虑一下'], //按钮
+                    anim: 4,
+                    offset: '100px'
+                }, function () {
+                    axios.post('../papers/update', qs.stringify({
+                        id: id,
+                        delstatus:1,
+                    })).then(response => {
+                        vm.getData()
+                        parent.layer.closeAll()
+                    }).catch(error => {
+                        console.log(error)
+                    })
+                })
+            },
+            getData: function () {
+                var tid = '';
+                if(this.admin.roleid != 1){
+                    tid = this.admin.id
+                }
+                axios.post('../papers/selectPage', qs.stringify({
+                    nycd:this.nycd,
+                    passagesid:this.passagesid,
+                    teacherid:tid,
+                    paperTitle: this.paperTitle,
+                    courseid: this.courseid,
+                    delstatus:0,
+                    type:1,
+                    start: this.pageNum,
+                    limit: this.pageSize
+                })).then(res => {
+                    console.log(res.data)
+                    this.paperslist = res.data.data.content;
+                    this.total = res.data.data.totalSize;  //设置总条数
+                    this.pages = res.data.data.totalPages;
+                    if (this.pageNum == 1) {
+                        this.showPage();
+                    }
+                }).catch(error => {
+                    console.log(error);
+                })
+            },
+            showPage: function () {
+                layui.use('laypage', function () {
+                    let laypage = layui.laypage;
+                    //执行一个laypage实例
+                    laypage.render({
+                        elem: 'laypage',  //注意laypage是 ID，不用加 # 号
+                        count: vm.total, //数据总数，从服务端得到
+                        limit: vm.pageSize,   //每页条数设置
+                        limits: [10, 20, 30],			//可选每页显示条数
+                        curr: 1,                      //起始页
+                        groups: 3,                     //连续页码个数
+                        prev: '上一页',               //上一页文本
+                        next: '下一页',                //下一页文本
+                        first: 1,                    //首页文本
+                        last: vm.pages,                   //尾页文本
+                        layout: ['prev', 'page', 'next', 'limit', 'refresh', 'skip'],
+                        jump: function (obj, first) {  //触发分页后的回调
+                            //obj包含了当前分页的所有参数，第一次加载first为true
+                            console.log(obj.curr); //得到当前页，以便向服务端请求对应页的数据。
+                            console.log(obj.limit); //得到每页显示的条数
+                            vm.pageNum = obj.curr;  //改变当前页码
+                            vm.pageSize = obj.limit;
+                            //首次不执行，一定要加此判断，否则初始时会无限刷新
+                            if (!first) {
+                                vm.getData();  //加载数据
+                            }
+                        }
+                    });
+                });
+            },
+            getcourseslist: function () {
+                axios.post('../courses/selectAllByTeahcerId',qs.stringify({
+                })).then(res =>{
+                    this.courseslist = res.data.data
+                }).catch(error =>{
+                    console.log(error)
+                })
+            },
+            getpassageslist() {
+                axios.post('../passages/selectAll', qs.stringify({
+                    courseid:this.courseid,
+                })).then(res => {
+                    this.passageslist = res.data.data
+                }).catch(error => {
+                    console.log(error)
+                })
+            },
+            viewCjTj(paperid){
+                var index = layer.open({
+                    title: "成绩统计",
+                    offset:'10px',
+                    type: 2,
+                    area: ['800px', '500px'],
+                    maxmin: true,
+                    content: "cjtj.html?paperid=" + paperid
+                })
+            }
+        },
+        filters: {
+            numFilter (value) {
+                // 截取当前数据到小数点后两位
+                let realVal = parseFloat(value).toFixed(1)
+                return realVal
+            }
+        },
+        created: function () {
+            this.get_admin()
+            this.getcourseslist();
+        },
+
+    });
+</script>
+</html>

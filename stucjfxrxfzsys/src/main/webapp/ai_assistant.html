@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta name="keywords" content="AI学习助手,基于deepseek的弱项分析" />
+    <meta name="description" content="AI学习助手,基于deepseek的弱项分析" />
+    <title>AI学习助手 - 基于deepseek的弱项分析</title>
+    <link rel="stylesheet" type="text/css" href="css/style.css" />
+    <link rel="stylesheet" type="text/css" href="css/popup.css" />
+    <link rel="stylesheet" href="layui/css/layui.css">
+
+    <script src="admin/js/jquery-2.1.1.min.js"></script>
+    <script type="text/javascript" src="axios/vue.js"></script>
+    <script type="text/javascript" src="axios/getUrlParams.js"></script>
+    <script type="text/javascript" src="axios/axios.min.js"></script>
+    <script type="text/javascript" src="axios/qs.js"></script>
+    <script type="text/javascript" src="layer/layer.js"></script>
+    <script src="layui/layui.js" charset="utf-8"></script>
+    <script type="text/javascript" src="js/ai-config.js"></script>
+    <script type="text/javascript" src="js/ai-chat.js"></script>
+
+    <style>
+        .chat-container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 20px auto;
+            border: 1px solid #e6e6e6;
+            border-radius: 5px;
+            overflow: hidden;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            height: 600px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            padding: 15px;
+            background-color: #393D49;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            background-color: #f9f9f9;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 10px 15px;
+            border-radius: 5px;
+            background-color: #ffffff;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        .message.ai .message-content {
+            background-color: #e8f4fe;
+        }
+
+        .message.user .message-content {
+            background-color: #009688;
+            color: white;
+        }
+
+        .chat-input {
+            display: flex;
+            padding: 15px;
+            border-top: 1px solid #e6e6e6;
+            background-color: white;
+        }
+
+        .chat-input textarea {
+            flex: 1;
+            border: 1px solid #e6e6e6;
+            border-radius: 3px;
+            padding: 10px;
+            resize: none;
+            height: 70px;
+        }
+
+        .chat-input button {
+            margin-left: 10px;
+            padding: 0 20px;
+            height: 70px;
+            border: none;
+            background-color: #009688;
+            color: white;
+            cursor: pointer;
+            border-radius: 3px;
+        }
+
+        .chat-input button:hover {
+            background-color: #00877a;
+        }
+
+        .typing-indicator {
+            display: inline-block;
+            padding: 10px 15px;
+            background-color: #e8f4fe;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+
+        .typing-indicator span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background-color: #999;
+            border-radius: 50%;
+            margin-right: 5px;
+            animation: typing 1s infinite;
+        }
+
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+            margin-right: 0;
+        }
+
+        @keyframes typing {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-5px);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="indexheader"></div>
+
+    <div id="app">
+        <div class="inside_wrap">
+            <div class="inside_con">
+                <div class="adr">
+                    <a href="index.html">首页</a> &gt; <a href="ai_assistant.html">AI学习助手</a>
+                </div>
+                <div class="inside_box">
+                    <div class="chat-container">
+                        <div class="chat-header">
+                            AI学习助手
+                        </div>
+                        <div class="chat-messages" ref="chatMessages">
+                            <div class="message ai">
+                                <div class="message-content">
+                                    你好！我是AI学习助手，有什么可以帮助你的？
+                                </div>
+                            </div>
+                            <div v-for="(message, index) in messages" :key="index" :class="['message', message.role]">
+                                <div class="message-content" v-html="message.content"></div>
+                            </div>
+                            <div v-if="isTyping" class="message ai">
+                                <div class="typing-indicator">
+                                    <span></span>
+                                    <span></span>
+                                    <span></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="chat-options"
+                            style="padding: 10px 15px; background-color: #f5f5f5; border-top: 1px solid #e6e6e6; display: flex; align-items: center;">
+                            <label style="display: flex; align-items: center; margin-right: 20px;">
+                                <input type="checkbox" v-model="useSearch" style="margin-right: 5px;">
+                                <span>启用联网搜索</span>
+                            </label>
+                            <label style="display: flex; align-items: center; margin-right: 20px;">
+                                <input type="checkbox" v-model="useStream" style="margin-right: 5px;">
+                                <span>启用流式响应</span>
+                            </label>
+                            <button @click="clearChat" class="layui-btn layui-btn-primary layui-btn-sm">
+                                <i class="layui-icon">&#xe640;</i> 清空对话
+                            </button>
+                            <button v-if="isTyping && useStream" @click="stopGeneration"
+                                class="layui-btn layui-btn-primary layui-btn-sm">
+                                <i class="layui-icon">&#x1006;</i> 停止生成
+                            </button>
+                        </div>
+                        <div class="chat-input">
+                            <textarea v-model="userInput" @keyup.enter="sendMessage"
+                                placeholder="请输入你的问题..."></textarea>
+                            <button @click="sendMessage" :disabled="isTyping">发送</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="indexfooter"></div>
+
+    <script src="js/jquery-1.11.0.min.js" type="text/javascript"></script>
+    <script src="js/jquery.SuperSlide.2.1.js" type="text/javascript"></script>
+    <script src="js/common.js"></script>
+    <script>
+        let vm = new Vue({
+            el: "#app",
+            data: {
+                messages: [],
+                userInput: "",
+                isTyping: false,
+                kimiApiUrl: AI_CONFIG.API_URL,
+                authToken: AI_CONFIG.AUTH_TOKEN,
+                model: AI_CONFIG.MODEL,
+                useSearch: AI_CONFIG.ENABLE_SEARCH,
+                useStream: true,
+                conversation_id: null,
+                aiChat: null,
+                currentMessageIndex: -1
+            },
+            mounted() {
+                // 初始化AIStreamChat
+                this.aiChat = new AIStreamChat({
+                    apiUrl: this.kimiApiUrl,
+                    authToken: this.authToken,
+                    model: this.model,
+                    useSearch: this.useSearch,
+                    conversationId: this.conversation_id,
+                    onStart: () => {
+                        this.isTyping = true;
+                        // 创建一个空的AI回复消息占位
+                        this.messages.push({
+                            role: "ai",
+                            content: ""
+                        });
+                        this.currentMessageIndex = this.messages.length - 1;
+                    },
+                    onMessage: (data) => {
+                        // 更新当前消息的内容
+                        if (this.currentMessageIndex >= 0) {
+                            this.$set(this.messages[this.currentMessageIndex], 'content', data.fullContent.replace(/\n/g, '<br>'));
+                        }
+                    },
+                    onError: (error) => {
+                        console.error("Error:", error);
+                        this.isTyping = false;
+                        if (this.currentMessageIndex >= 0) {
+                            this.$set(this.messages[this.currentMessageIndex], 'content', "抱歉，我遇到了一些问题，请稍后再试。");
+                        }
+                    },
+                    onFinish: (data) => {
+                        this.isTyping = false;
+                        this.conversation_id = data.conversationId;
+                        this.scrollToBottom();
+                    }
+                });
+            },
+            methods: {
+                stopGeneration() {
+                    if (this.aiChat) {
+                        this.aiChat.abort();
+                        this.isTyping = false;
+                    }
+                },
+                clearChat() {
+                    this.messages = [];
+                    this.conversation_id = null;
+                    if (this.aiChat) {
+                        this.aiChat.conversationId = null;
+                    }
+                },
+                sendMessage() {
+                    if (!this.userInput.trim() || this.isTyping) return;
+
+                    // 添加用户消息到列表
+                    this.messages.push({
+                        role: "user",
+                        content: this.userInput.replace(/\n/g, '<br>')
+                    });
+
+                    const userMessage = this.userInput;
+                    this.userInput = "";
+
+                    // 准备消息历史
+                    const messagesHistory = this.messages.map(msg => ({
+                        role: msg.role === "user" ? "user" : "assistant",
+                        content: msg.content.replace(/<br>/g, '\n')
+                    }));
+
+                    if (this.useStream) {
+                        // 使用流式响应
+                        this.aiChat.useSearch = this.useSearch;
+                        this.aiChat.model = this.model;
+                        this.aiChat.sendMessage(messagesHistory);
+                    } else {
+                        // 使用普通响应
+                        this.isTyping = true;
+
+                        // 构建消息历史
+                        let fullMessagesHistory = [
+                            { role: "system", content: "你是一个学习辅导助手，擅长回答学生的学术问题，提供学习方法建议，辅导作业。" }
+                        ].concat(messagesHistory);
+
+                        // 发送请求到后端代理
+                        fetch(this.kimiApiUrl, {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({
+                                messages: fullMessagesHistory
+                            })
+                        })
+                            .then(response => response.json())
+                            .then(data => {
+                                this.isTyping = false;
+                                if (data.code === 0) {
+                                    // 从 choices 中提取内容
+                                    let aiContent = data.choices && data.choices[0]
+                                        ? data.choices[0].message.content
+                                        : "无响应内容";
+                                    this.messages.push({
+                                        role: "ai",
+                                        content: aiContent.replace(/\n/g, '<br>')
+                                    });
+                                    this.scrollToBottom();
+                                } else {
+                                    console.error("AI Error:", data.message);
+                                    this.messages.push({
+                                        role: "ai",
+                                        content: "抱歉，我遇到了一些问题：" + (data.message || "未知错误")
+                                    });
+                                }
+                            })
+
+                            .catch(error => {
+                                console.error("Error:", error);
+                                this.isTyping = false;
+                                this.messages.push({
+                                    role: "ai",
+                                    content: "抱歉，我遇到了一些问题，请稍后再试。"
+                                });
+                            });
+                    }
+                },
+                scrollToBottom() {
+                    this.$nextTick(() => {
+                        const chatMessages = this.$refs.chatMessages;
+                        chatMessages.scrollTop = chatMessages.scrollHeight;
+                    });
+                }
+            },
+            updated() {
+                this.scrollToBottom();
+            }
+        });
+    </script>
+</body>
+
+</html>

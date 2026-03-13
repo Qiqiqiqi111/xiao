@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta name="keywords" content="基于deepseek的弱项分析" />
+    <meta name="description" content="基于deepseek的弱项分析" />
+    <title>基于deepseek的弱项分析</title>
+    <link rel="stylesheet" type="text/css" href="css/style.css" />
+    <link rel="stylesheet" type="text/css" href="css/popup.css" />
+
+    <link rel="stylesheet" href="layui/css/layui.css">
+
+    <script src="admin/js/jquery-2.1.1.min.js"></script>
+    <script type="text/javascript" src="axios/vue.js"></script>
+    <script type="text/javascript" src="axios/axios.min.js"></script>
+    <script type="text/javascript" src="axios/qs.js"></script>
+    <script type="text/javascript" src="axios/getUrlParams.js"></script>
+    <script type="text/javascript" src="layer/layer.js"></script>
+    <script src="layui/layui.js" charset="utf-8"></script>
+</head>
+
+<body>
+    <div id="indexheader"></div>
+
+    <div id="app">
+        <!--inside content start-->
+        <div class="inside_wrap">
+            <div class="inside_con">
+                <div class="adr">
+                    <a href="index.html">首页</a>&nbsp;>&nbsp;用户相关&nbsp;>&nbsp;错题记录
+                </div>
+                <div class="inside_box">
+                    <div class="sidemenu fl">
+                        <div class="s_title">用户相关</div>
+                        <ul>
+                            <li>答题正确率：{{sessionmember.zql}}</li>
+                            <li><a href="personal.html">个人资料</a></li>
+                            <li><a href="myFavcourses.html">收藏课程</a></li>
+                            <li><a href="mybbslist.html">我的话题</a></li>
+                            <li><a href="myexamrecoredlist.html">考试记录</a></li>
+                            <li class="on"><a href="erroqstlist.html">错题记录</a></li>
+                            <li><a href="qzylist.html">质疑记录</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="ic_wrap fr topic_wrap fl">
+                        <div class="t_label">
+                            <div class="search fr" style="width: 500px">
+                                <!--<select class="input_tp" id="courseidP" name="courseidP" v-model="courseidP">-->
+                                <!--<option value="">请选择课程</option>-->
+                                <!--<option v-for="courses in courseslist" :value="courses.id">{{courses.name}}</option>-->
+                                <!--</select>-->
+                                <input type="text" name="titleP" id="titleP" v-model="titleP" placeholder="请输入标题"
+                                    class="input_tp" />
+
+                                <button type="button" class="btn" @click="getData()">搜索</button>
+                            </div>
+
+                        </div>
+                        <div class="tl_list">
+                            <table class="layui-table" lay-size="sm">
+                                <tr>
+                                    <Td colspan="6">
+                                        <a href="javascript:;" @click="toshuati()" title="笔记"><span
+                                                class="layui-badge layui-bg-red">错题重刷</span></a>
+                                    </Td>
+                                </tr>
+                                <tr>
+                                    <td>试题标题</td>
+                                    <td>类型</td>
+                                    <td>标准答案</td>
+                                    <td>选项</td>
+                                    <td>解析</td>
+                                    <td>操作</td>
+                                </tr>
+                                <tr v-for="erroqst in erroqstlist">
+                                    <td>{{erroqst.questions.title}}</td>
+                                    <td>{{erroqst.questions.typeStr}}</td>
+                                    <td>{{erroqst.questions.answer}}</td>
+                                    <td>
+                                        <template v-for="detail in erroqst.questions.questionsDetailList">
+                                            <b>{{detail.options}}</b>.{{detail.content}}
+                                        </template>
+
+                                    </td>
+                                    <td>{{erroqst.questions.jx}}</td>
+                                    <td>
+                                        <a href="javascript:;" @click="tobj(erroqst.id)" title="笔记"><span
+                                                class="layui-badge layui-bg-red">笔记</span></a>
+                                        <a href="javascript:;" @click="delFav(erroqst.id)" title="移除"><span
+                                                class="layui-badge layui-bg-red">移除</span></a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="6">
+                                        <div id="laypage" style="text-align:center"></div>
+                                    </td>
+                                </tr>
+                            </table>
+
+
+                        </div>
+                    </div>
+
+                    <div class="clear"></div>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+    <div id="indexfooter"></div>
+
+    <script src="js/jquery-1.11.0.min.js" type="text/javascript"></script>
+    <script src="js/jquery.SuperSlide.2.1.js" type="text/javascript"></script>
+    <script src="js/common.js"></script>
+    <script type="text/javascript">
+        jQuery(".banner").slide({
+            titCell: ".hd ul",
+            mainCell: ".bd ul",
+            effect: "fold",
+            autoPlay: true,
+            autoPage: true,
+            trigger: "click"
+        });
+        jQuery(".notice").slide({ mainCell: ".bd ul", autoPage: true, effect: "top", autoPlay: true, vis: 1 });
+        jQuery(".schoolmate .b_wrap").slide({
+            titCell: ".hd ul",
+            mainCell: ".bd ul",
+            autoPage: true,
+            effect: "left",
+            autoPlay: true,
+            vis: 5,
+            trigger: "click"
+        });
+    </script>
+    <style>
+        .copyrights {
+            text-indent: -9999px;
+            height: 0;
+            line-height: 0;
+            font-size: 0;
+            overflow: hidden;
+        }
+    </style>
+    <div class="copyrights">
+        Collect from <a href="http://www.cssmoban.com/" title="网站模板">模板之家</a>
+        <a href="https://www.chazidian.com/" title="查字典">查字典</a>
+    </div>
+</body>
+
+<script>
+    var qs = Qs
+    var id = 1
+    let vm = new Vue({
+        el: "#app",
+        data: { //函数对象：用来接收数据(数据承载模型)
+            titleP: '',
+            courseidP: '',
+            erroqstlist: [],
+            courseslist: [],
+
+            pageNum: 1, //设置首页页码
+            pageSize: 10,  //设置一页显示的条数
+            total: 0,    //总条数
+            pages: 1, //一共多少页
+            sessionmember: '',
+        },
+
+        methods: {
+            get_member() {
+                axios.post('member/checkMember').then(response => {
+                    if (response.data.status == 110) {
+                        this.sessionmember = response.data.data
+                        this.getData()
+                        this.getcourseslist();
+                    } else {
+                        this.sessionmember = ''
+                        parent.location.replace("index.html")
+
+                    }
+                })
+            },
+            getData: function () {
+                axios.post('erroqst/selectPage', qs.stringify({
+                    memberid: this.sessionmember.id,
+                    istrue: 'n',
+                    titleP: this.titleP,
+                    start: this.pageNum,
+                    limit: this.pageSize
+                })).then(res => {
+                    console.log(res.data)
+                    this.erroqstlist = res.data.data.content;
+                    this.total = res.data.data.totalSize;  //设置总条数
+                    this.pages = res.data.data.totalPages;
+                    if (this.pageNum == 1) {
+                        this.showPage();
+                    }
+                }).catch(error => {
+                    console.log(error);
+                })
+            },
+            showPage: function () {
+                layui.use('laypage', function () {
+                    let laypage = layui.laypage;
+                    //执行一个laypage实例
+                    laypage.render({
+                        elem: 'laypage',  //注意laypage是 ID，不用加 # 号
+                        count: vm.total, //数据总数，从服务端得到
+                        limit: vm.pageSize,   //每页条数设置
+                        limits: [10, 20, 30],			//可选每页显示条数
+                        curr: 1,                      //起始页
+                        groups: 3,                     //连续页码个数
+                        prev: '上一页',               //上一页文本
+                        next: '下一页',                //下一页文本
+                        first: 1,                    //首页文本
+                        last: vm.pages,                   //尾页文本
+                        layout: ['prev', 'page', 'next', 'limit', 'refresh', 'skip'],
+                        jump: function (obj, first) {  //触发分页后的回调
+                            //obj包含了当前分页的所有参数，第一次加载first为true
+                            console.log(obj.curr); //得到当前页，以便向服务端请求对应页的数据。
+                            console.log(obj.limit); //得到每页显示的条数
+                            vm.pageNum = obj.curr;  //改变当前页码
+                            vm.pageSize = obj.limit;
+                            //首次不执行，一定要加此判断，否则初始时会无限刷新
+                            if (!first) {
+                                vm.getData();  //加载数据
+                            }
+                        }
+                    });
+                });
+            },
+            delFav(id) {
+                axios.post('erroqst/delete', qs.stringify({
+                    id: id,
+                })).then(res => {
+                    this.getData()
+                }).catch(error => {
+                    console.log(error)
+                })
+            },
+            getcourseslist: function () {
+                axios.post('courses/selectAllByMajorid', qs.stringify({
+                    // majorid:this.sessionmember.majorsid
+                    memberid: this.sessionmember.id
+                })).then(res => {
+                    this.courseslist = res.data.data
+                }).catch(error => {
+                    console.log(error)
+                })
+            },
+            tobj(id) {
+                var index = layer.open({
+                    title: "错题笔记",
+                    type: 2,
+                    area: ['1150px', '750px'],
+                    maxmin: true,
+                    content: "errobj.html?id=" + id
+                })
+            },
+            toshuati() {
+                var index = layer.open({
+                    title: "错题重刷",
+                    type: 2,
+                    area: ['1150px', '750px'],
+                    maxmin: true,
+                    content: "stuerroshuati.html"
+                })
+            }
+
+
+
+        },
+
+        created: function () {
+            this.get_member()
+        },
+    });
+
+    window.onload = function () {
+        $("#indexheader").load("header.html")
+        $("#indexfooter").load("footer.html")
+    }
+</script>
+
+</html>

@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.it.dao.PapersDao">
+    <!-- 结果集 -->
+    <resultMap type="com.it.entity.Papers" id="PapersMap">
+        <result property="id" column="id"/>
+        <result property="paperTitle" column="paper_title"/>
+        <result property="examMinute" column="exam_minute"/>
+        <result property="totalScore" column="total_score"/>
+        <result property="courseid" column="courseid"/>
+        <result property="teacherid" column="teacherid"/>
+        <result property="delstatus" column="delstatus"/>
+
+        <result property="nycd" column="nycd"/>
+        <result property="passagesid" column="passagesid"/>
+
+        <result property="enddate" column="enddate"/>
+        <result property="endtime" column="endtime"/>
+        <result property="type" column="type"/>
+
+    </resultMap>
+
+    <!-- 基本字段 -->
+    <sql id="Base_Column_List">
+        *
+    </sql>
+
+    <!-- 查询单个 -->
+    <select id="selectById" resultMap="PapersMap">
+        select
+        <include refid="Base_Column_List"/>
+        from papers
+        where id = #{id}
+    </select>
+
+    <!-- 查询全部 -->
+    <select id="selectAll" resultMap="PapersMap">
+        select
+        <include refid="Base_Column_List"/>
+        from papers
+    </select>
+
+    <!--通过实体作为筛选条件查询-->
+    <select id="selectList" resultMap="PapersMap">
+        select
+        <include refid="Base_Column_List"/>
+        from papers
+        <where>
+            <if test="id != null">
+                and id = #{id}
+            </if>
+            <if test="paperTitle != null and paperTitle != ''">
+                and paper_title = #{paperTitle}
+            </if>
+            <if test="examMinute != null">
+                and exam_minute = #{examMinute}
+            </if>
+            <if test="totalScore != null">
+                and total_score = #{totalScore}
+            </if>
+            <if test="courseid != null">
+                and courseid = #{courseid}
+            </if>
+            <if test="teacherid != null">
+                and teacherid = #{teacherid}
+            </if>
+            <if test="delstatus != null">
+                and delstatus = #{delstatus}
+            </if>
+            <if test="majorsid != null  and majorsid != ''">
+                and courseid in (select id from courses where majorid=#{majorsid})
+            </if>
+            <if test="iswks != null  and iswks != ''">
+                and id not in (select paperid from exam where studentid = #{studentid})
+            </if>
+            <if test="nycd != null and nycd != ''">
+                and nycd = #{nycd}
+            </if>
+            <if test="passagesid != null and passagesid != ''">
+                and passagesid = #{passagesid}
+            </if>
+            <if test="type != null and type != ''">
+                and type = #{type}
+            </if>
+
+            <if test="bymylove != null and bymylove != ''">
+                and courseid in (select courseid from memberlove where memberid=#{bymylove})
+            </if>
+
+        </where>
+        order by id desc
+    </select>
+
+    <!-- 新增所有列 -->
+    <insert id="insert" keyProperty="id" useGeneratedKeys="true">
+        insert into papers(id, paper_title, exam_minute, total_score, courseid, teacherid, delstatus, nycd, passagesid, enddate, endtime, type)
+        values ( #{id}, #{paperTitle}, #{examMinute}, #{totalScore}, #{courseid}, #{teacherid}, #{delstatus}, #{nycd}, #{passagesid}, #{enddate}, #{endtime}, #{type})
+    </insert>
+
+    <!-- 批量新增 -->
+    <insert id="batchInsert">
+        insert into papers(id, paper_title, exam_minute, total_score, courseid, teacherid, delstatus)
+        values
+        <foreach collection="paperss" item="item" index="index" separator=",">
+            (
+            #{item.id}, #{item.paperTitle}, #{item.examMinute}, #{item.totalScore}, #{item.courseid}, #{item.teacherid},
+            #{item.delstatus} )
+        </foreach>
+    </insert>
+
+    <!-- 通过主键修改数据 -->
+    <update id="update">
+        update stucjfxrxfzsys_db.papers
+        <set>
+            <if test="paperTitle != null and paperTitle != ''">
+                paper_title = #{paperTitle},
+            </if>
+            <if test="examMinute != null">
+                exam_minute = #{examMinute},
+            </if>
+            <if test="totalScore != null">
+                total_score = #{totalScore},
+            </if>
+            <if test="courseid != null">
+                courseid = #{courseid},
+            </if>
+            <if test="teacherid != null">
+                teacherid = #{teacherid},
+            </if>
+            <if test="delstatus != null">
+                delstatus = #{delstatus},
+            </if>
+            <if test="passagesid != null and passagesid != ''">
+                passagesid = #{passagesid},
+            </if>
+            <if test="enddate != null and enddate != ''">
+                enddate = #{enddate},
+            </if>
+            <if test="endtime != null and endtime != ''">
+                endtime = #{endtime},
+            </if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <!--通过主键删除-->
+    <delete id="deleteById">
+        delete from papers where id = #{id}
+    </delete>
+
+    <!-- 总数 -->
+    <select id="count" resultType="int">
+        select count(*) from papers
+    </select>
+</mapper>

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta name="keywords" content="基于deepseek的弱项分析" />
+    <meta name="description" content="基于deepseek的弱项分析" />
+    <title>基于deepseek的弱项分析</title>
+    <link rel="stylesheet" type="text/css" href="css/style.css" />
+    <link rel="stylesheet" type="text/css" href="css/popup.css" />
+
+    <link rel="stylesheet" href="layui/css/layui.css">
+    <link rel="stylesheet" href="el/element_ui.css">
+
+    <script src="admin/js/jquery-2.1.1.min.js"></script>
+    <script type="text/javascript" src="axios/vue.js"></script>
+    <script type="text/javascript" src="axios/axios.min.js"></script>
+    <script type="text/javascript" src="axios/qs.js"></script>
+    <script type="text/javascript" src="axios/getUrlParams.js"></script>
+    <script type="text/javascript" src="layer/layer.js"></script>
+    <script src="layui/layui.js" charset="utf-8"></script>
+    <script src="el/element_ui.js" charset="utf-8"></script>
+
+</head>
+
+<body>
+
+    <div id="app">
+        <!--inside content start-->
+
+        <div class="layui-bg-gray" style="padding: 30px;">
+            <div class="layui-row layui-col-space15">
+
+                <div style="padding: 20px; background-color: #F2F2F2;" v-for="questions in questionslist">
+                    <div class="layui-col-md12">
+                        <div class="layui-card">
+                            <div class="layui-card-header"><b>{{pageNum}}. {{questions.title
+                                    }}</b> &nbsp;&nbsp;({{questions.typeStr}},{{questions.score}}分)&nbsp;&nbsp;
+                            </div>
+                            <div class="layui-card-body">
+                                <table class="layui-table" lay-size="sm" lay-skin="nob">
+                                    <tbody>
+                                        <tr>
+                                            <td style="width: 30px">
+                                                <el-radio v-if="questions.type == 1 || questions.type == 3"
+                                                    v-for="questionDetail in questions.questionsDetailList"
+                                                    v-model="resultQuestion['resultQuestion'+questions.id]"
+                                                    :data-field="['resultQuestion'+questions.id]"
+                                                    :label="questionDetail.options" @change="execChecked()"><span>
+                                                        {{questionDetail.options}}. {{questionDetail.content}}</span>
+                                                </el-radio>
+
+
+                                                <template v-if="questions.type == 2">
+                                                    <el-checkbox-group
+                                                        v-model="resultQuestion['resultQuestion'+questions.id]">
+                                                        <el-checkbox
+                                                            v-for="(questionDetail,index) in questions.questionsDetailList"
+                                                            :checked="questionDetail.ischeck"
+                                                            :data-field="['resultQuestion'+questionDetail.questionid]"
+                                                            :label="questionDetail.options" :key="index+1"
+                                                            @change="execChecked()">
+                                                            <span>
+                                                                {{questionDetail.options}}.
+                                                                {{questionDetail.content}}
+                                                            </span>
+                                                        </el-checkbox>
+                                                    </el-checkbox-group>
+                                                </template>
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <br />
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="laypage" style="text-align:center">
+                    <button class="layui-btn layui-btn-sm layui-btn-normal" type="button" @click="toNext()">
+                        <i class="layui-icon">&#xe623;</i> 下一题
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+
+    </div>
+
+    <script src="js/jquery-1.11.0.min.js" type="text/javascript"></script>
+    <script src="js/jquery.SuperSlide.2.1.js" type="text/javascript"></script>
+    <script src="js/common.js"></script>
+    <script type="text/javascript">
+        jQuery(".banner").slide({
+            titCell: ".hd ul",
+            mainCell: ".bd ul",
+            effect: "fold",
+            autoPlay: true,
+            autoPage: true,
+            trigger: "click"
+        });
+        jQuery(".notice").slide({ mainCell: ".bd ul", autoPage: true, effect: "top", autoPlay: true, vis: 1 });
+        jQuery(".schoolmate .b_wrap").slide({
+            titCell: ".hd ul",
+            mainCell: ".bd ul",
+            autoPage: true,
+            effect: "left",
+            autoPlay: true,
+            vis: 5,
+            trigger: "click"
+        });
+    </script>
+    <style>
+        .copyrights {
+            text-indent: -9999px;
+            height: 0;
+            line-height: 0;
+            font-size: 0;
+            overflow: hidden;
+        }
+    </style>
+    <div class="copyrights">
+        Collect from <a href="http://www.cssmoban.com/" title="网站模板">模板之家</a>
+        <a href="https://www.chazidian.com/" title="查字典">查字典</a>
+    </div>
+</body>
+
+<script>
+    var qs = Qs
+    var passagesid = UrlParam.paramValues("passagesid") == null ? "" : UrlParam.paramValues("passagesid").toString()
+    var zsdid = UrlParam.paramValues("zsdid") == null ? "" : UrlParam.paramValues("zsdid").toString()
+    var courseid = UrlParam.paramValues("courseid") == null ? "" : UrlParam.paramValues("courseid").toString()
+
+    var vue = new Vue({
+        el: "#app",
+        data: { //函数对象：用来接收数据(数据承载模型)
+            sessionmember: '',
+            zsdid: zsdid,
+            passagesid: passagesid,
+            courseid: courseid,
+            questionslist: [],
+
+            resultQuestion: {},
+
+            qid: '',
+            da: '',
+            pageNum: 1, //设置首页页码
+            pageSize: 1,  //设置一页显示的条数
+            total: 0,    //总条数
+            pages: 1, //一共多少页
+
+        },
+        methods: {
+            get_member() {
+                axios.post('member/checkMember').then(response => {
+                    if (response.data.status == 110) {
+                        this.sessionmember = response.data.data
+                    } else {
+                        this.sessionmember = ''
+                        // parent.location.replace("index.html")
+                    }
+                })
+            },
+            execChecked() {
+                this.da = this.resultQuestion['resultQuestion' + vue.qid]
+                this.$forceUpdate()
+            },
+            toNext() {
+                if (this.questionslist.length == 0) {
+                    layer.msg("相关题库不存在！", { icon: 5 })
+                    return false;
+                }
+                var array = [];
+                if (vue.da == '') {
+                    layer.msg("本题还未完成！", { icon: 5 })
+                    return false;
+                }
+                var obj = {};
+                obj['questionid'] = vue.qid
+                obj['optionid'] = vue.da
+                array.push(obj);
+                console.log(array)
+
+                axios({
+                    method: 'post',
+                    url: 'questions/submitForST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    data: {
+                        memberid: this.sessionmember.id,
+                        array: JSON.stringify(array)
+                    }
+                }).then(response => {
+                    layer.alert(response.data.result + ",<br/>解析：" + response.data.jx, { icon: response.data.icon }, function () {
+                        // console.log(vue.pageNum +"--------"+vue.pages)
+                        if (vue.pageNum == vue.pages) {
+                            layer.msg("已是最后一题!")
+                        } else {
+                            vue.pageNum = vue.pageNum + 1
+                            vue.getData()
+                            layer.closeAll()
+                        }
+
+                    })
+                }).catch(error => {
+                    console.log(error)
+                });
+
+
+            },
+            getData: function () {
+                this.da = '',
+                    axios.post('questions/selectPageForST', qs.stringify({
+                        zsdid: this.zsdid,
+                        passagesid: this.passagesid,
+                        iskgt: 'y',
+                        // isRadom:'y',
+                        start: this.pageNum,
+                        limit: this.pageSize
+                    })).then(res => {
+                        this.questionslist = res.data.data.content;
+                        console.log(res.data.data)
+                        this.questionslist.forEach((item, index) => {
+                            vue.qid = item.id
+                            Vue.set(vue.resultQuestion, "resultQuestion" + item.id, [])
+
+                        });
+                        this.total = res.data.data.totalSize;  //设置总条数
+                        this.pages = res.data.data.totalPages;
+                        // if (this.pageNum == 1) {
+                        //     this.showPage();
+                        // }
+                    }).catch(error => {
+                        console.log(error);
+                    })
+            },
+
+
+        },
+
+        created: function () {
+            this.get_member()
+            this.getData()
+        },
+    });
+
+
+</script>
+
+</html>

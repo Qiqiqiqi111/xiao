@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <meta charset="utf-8">
+    <meta name="author" content="order by dede58.com" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="renderer" content="webkit">
+
+    <title>后台管理系统</title>
+    <meta name="keywords" content="H+后台主题,后台bootstrap框架,会员中心主题,后台HTML,响应式后台">
+    <meta name="description" content="H+是一个完全响应式，基于Bootstrap3最新版本开发的扁平化主题，她采用了主流的左右两栏式布局，使用了Html5+CSS3等现代技术">
+
+    <link href="css/bootstrap.min.css?v=3.4.0" rel="stylesheet">
+    <link href="font-awesome/css/font-awesome.css?v=4.3.0" rel="stylesheet">
+    <link href="css/plugins/iCheck/custom.css" rel="stylesheet">
+    <link href="css/animate.css" rel="stylesheet">
+    <link href="css/style.css?v=2.2.0" rel="stylesheet">
+    <link rel="stylesheet" href="../layui/css/layui.css" media="all">
+
+    <script src="js/jquery-2.1.1.min.js"></script>
+    <script type="text/javascript" src="../axios/vue.js"></script>
+    <script type="text/javascript" src="../axios/getUrlParams.js"></script>
+    <script type="text/javascript" src="../axios/axios.min.js"></script>
+    <script type="text/javascript" src="../axios/qs.js"></script>
+    <script type="text/javascript" src="../layer/layer.js"></script>
+    <script src="../layui/layui.js" charset="utf-8"></script>
+
+    <link rel="stylesheet" href="../kindeditor/themes/default/default.css" />
+    <link rel="stylesheet" href="../kindeditor/plugins/code/prettify.css" />
+    <script charset="utf-8" src="../kindeditor/plugins/code/prettify.js"></script>
+    <script charset="utf-8" src="../kindeditor/kindeditor-all.js"></script>
+    <script charset="utf-8" src="../kindeditor/lang/zh-CN.js"></script>
+    <script>
+        KindEditor.ready(function (K) {
+            window.editor = K.create('#editor_id');
+        });
+    </script>
+    <script>
+        KindEditor.ready(function (K) {
+            K.create('textarea[name="content"]', {
+                uploadJson: '../kindeditor/jsp/upload_json.jsp',
+                fileManagerJson: '../kindeditor/jsp/file_manager_json.jsp',
+                allowFileManager: true,
+                allowImageUpload: true,
+                autoHeightMode: true,
+                afterCreate: function () { this.loadPlugin('autoheight'); },
+                afterBlur: function () { this.sync(); }  //Kindeditor下获取文本框信息
+            });
+        });
+    </script>
+
+
+</head>
+
+<body bgcolor="transparent" style='background:transparent'>
+    <div class="col-lg-12" id="app">
+        <div class="ibox float-e-margins">
+            <div class="ibox-title">
+                <h5>作业手动组卷</h5>
+                <div class="ibox-tools">
+                    <a class="collapse-link">
+                        <i class="fa fa-chevron-up"></i>
+                    </a>
+                    <a class="dropdown-toggle" data-toggle="dropdown" href="table_basic.html#">
+                        <i class="fa fa-wrench"></i>
+                    </a>
+                    <ul class="dropdown-menu dropdown-user">
+                        <li><a href="table_basic.html#">选项1</a>
+                        </li>
+                        <li><a href="table_basic.html#">选项2</a>
+                        </li>
+                    </ul>
+                    <a class="close-link">
+                        <i class="fa fa-times"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="ibox-content">
+
+                <div class="row wrapper border-bottom white-bg page-heading">
+                    <div class="col-md-12">
+
+                        <div class="form-group">
+                            <label class="col-sm-3 control-label">课程：</label>
+                            <div class="col-sm-9">
+                                <select class="form-control m-b" v-model="courseid" name="courseid"
+                                    @change="changeCourse">
+                                    <option value="">请选择</option>
+                                    <option v-for="courses in courseslist" :value="courses.id">{{courses.name}}
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+
+
+                        <div class="form-group">
+                            <label class="col-sm-3 control-label">试卷标题：</label>
+                            <div class="col-sm-9">
+                                <input type="text" v-model="paperTitle" name="paperTitle" id="paperTitle"
+                                    class="form-control" placeholder="请输入试卷标题"> <span
+                                    class="help-block m-b-none"></span>
+                            </div>
+                        </div>
+
+
+
+                        <div class="form-group">
+                            <label class="col-sm-3 control-label">作业时长（分钟）：</label>
+                            <div class="col-sm-9">
+                                <input type="number" v-model="examMinute" name="examMinute" class="form-control"
+                                    placeholder="请输入作业时长"> <span class="help-block m-b-none"></span>
+                            </div>
+                        </div>
+
+
+
+
+                        <div class="form-group">
+                            <label class="col-sm-3 control-label">选择试题：</label>
+                            <div class="col-sm-9">
+                                <input type="text" readonly v-model="questionids" name="questionids" id="questionids"
+                                    class="form-control" placeholder="请选择试题"> <span class="help-block m-b-none"></span>
+                                <button class="btn btn-primary" type="submit" @click="toselect()">去选题</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="col-sm-12 col-sm-offset-3">
+                                <button class="btn btn-primary" type="submit" @click="save()">保存内容</button>
+                                <!--                            <button class="btn btn-white" type="submit" @click="cancel()">取消</button>-->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+
+</body>
+<!-- Mainly scripts -->
+<script src="js/bootstrap.min.js?v=3.4.0"></script>
+<script src="js/plugins/metisMenu/jquery.metisMenu.js"></script>
+<script src="js/plugins/slimscroll/jquery.slimscroll.min.js"></script>
+
+<!-- Peity -->
+<script src="js/plugins/peity/jquery.peity.min.js"></script>
+
+<!-- Custom and plugin javascript -->
+<script src="js/hplus.js?v=2.2.0"></script>
+<script src="js/plugins/pace/pace.min.js"></script>
+
+<!-- iCheck -->
+<script src="js/plugins/iCheck/icheck.min.js"></script>
+
+<!-- Peity -->
+<script src="js/demo/peity-demo.js"></script>
+
+<script>
+
+    function up(tt) {
+        layer.open({
+            type: 2,
+            title: '上传文件',
+            shadeClose: true,
+            shade: false,
+            maxmin: true, //开启最大化最小化按钮
+            area: ['450px', '200px'],
+            content: '../upload.jsp?Result=' + tt
+        });
+    }
+
+
+    var qs = Qs
+    // var fatherid = UrlParam.paramValues("fatherid")==null?0:UrlParam.paramValues("fatherid").toString()
+    var vmm = new Vue({
+        el: '#app',
+        data: {
+            singleNum: "",
+            multipleNum: "",
+            judgmentalNum: "",
+            tktNum: '',
+            jdtNum: '',
+            examMinute: "",
+            courseid: "",
+            nycd: '',
+            paperTitle: '',
+            courseslist: [],
+            courses: '',
+            enddate: '',
+            endtime: '',
+
+            passagesid: '',
+            passageslist: [],
+
+
+            totalSingleNum: 0,
+            totalmultipleNum: 0,
+            totaljudgmentalNum: 0,
+            totalTktNum: 0,
+            totalJdtNum: 0,
+
+            admin: '',
+
+            questionids: '',
+
+        },
+        mounted() {
+            this.getcourseslist()
+            this.get_admin()
+        },
+        methods: {
+            get_admin() {
+                axios.post('../sysuser/checkadmin').then(response => {
+
+                    if (response.data.status == 110) {
+                        this.admin = response.data.data
+                        // console.log("aa="+this.admin.uname)
+                    } else {
+                        parent.location.replace("login.html")
+
+                    }
+                })
+            },
+            changeCourse() {
+                if (this.courseid != '') {
+                    axios.post('../courses/selectQuestionNumByCourseId', qs.stringify({
+                        id: this.courseid,
+                        nycd: this.nycd,
+                        passagesid: this.passagesid,
+                        stflag: '2',
+                    })).then(res => {
+                        this.courses = res.data.data
+                        console.log(res.data.data)
+                        this.totalSingleNum = this.courses.totalSingleNum
+                        this.totalmultipleNum = this.courses.totalmultipleNum
+                        this.totaljudgmentalNum = this.courses.totaljudgmentalNum
+                        this.totalJdtNum = this.courses.totalJdtNum
+                        this.totalTktNum = this.courses.totalTktNum
+
+                        document.getElementById("singleNum").setAttribute("placeholder", "题库数量:" + this.totalSingleNum);
+                        document.getElementById("multipleNum").setAttribute("placeholder", "题库数量:" + this.totalmultipleNum);
+                        document.getElementById("judgmentalNum").setAttribute("placeholder", "题库数量:" + this.totaljudgmentalNum);
+                        document.getElementById("jdtNum").setAttribute("placeholder", "题库数量:" + this.totalJdtNum);
+                        document.getElementById("tktNum").setAttribute("placeholder", "题库数量:" + this.totalTktNum);
+                    }).catch(error => {
+                        console.log(error)
+                    })
+
+                    axios.post('../passages/selectAll', qs.stringify({
+                        courseid: this.courseid,
+                    })).then(res => {
+                        this.passageslist = res.data.data
+                    }).catch(error => {
+                        console.log(error)
+                    })
+                } else {
+                    document.getElementById("singleNum").setAttribute("placeholder", "请输入单选题数量");
+                    document.getElementById("multipleNum").setAttribute("placeholder", "请输入多选题数量");
+                    document.getElementById("judgmentalNum").setAttribute("placeholder", "请输入判断题数量");
+                    document.getElementById("jdtNum").setAttribute("placeholder", "请输入判断题数量");
+                    document.getElementById("tktNum").setAttribute("placeholder", "请输入填空题数量");
+                }
+            },
+            toselect() {
+                if (this.courseid == "") {
+                    layer.msg("课程不能为空", { icon: 5 })
+                    return false;
+                }
+                layer.open({
+                    type: 2,
+                    title: '选择试题',
+                    shadeClose: true,
+                    shade: 0.8,
+                    area: ['90%', '90%'],
+                    content: 'timulist.html?courseid=' + this.courseid
+                });
+            },
+            save() {
+                if (this.courseid == "") {
+                    layer.msg("课程不能为空", { icon: 5 })
+                    return false;
+                }
+                if (this.paperTitle == "") {
+                    layer.msg("试卷标题不能为空", { icon: 5 })
+                    return false;
+                }
+                this.questionids = $("#questionids").val()
+                if (this.questionids == "") {
+                    layer.msg("请选择要组卷的试题", { icon: 5 })
+                    return false;
+                }
+                if (!/^[1-9]\d*$/.test(this.examMinute)) {
+                    layer.msg("作业时长格式不正确", { icon: 5 })
+                    return false;
+                }
+                if (this.enddate == "") {
+                    layer.msg("结束日期不能为空", { icon: 5 })
+                    return false;
+                }
+                if (this.endtime == "") {
+                    layer.msg("结束时间不能为空", { icon: 5 })
+                    return false;
+                }
+
+
+                axios.post('../papers/insertForSD', qs.stringify({
+                    type: 2,
+                    courseid: this.courseid,
+                    paperTitle: this.paperTitle,
+                    questionids: this.questionids,
+                    examMinute: this.examMinute,
+                    enddate: this.enddate,
+                    endtime: this.endtime,
+                    teacherid: this.admin.id,
+                    delstatus: 0,
+                })).then(response => {
+                    layer.alert('操作成功！', { icon: 6 }, function () {
+                        parent.layer.closeAll();//再执行关闭
+                        location.replace("papersadd2.html")
+                    });
+                }).catch(error => {
+                    console.log(error)
+                })
+            },
+            getcourseslist() {
+                axios.post('../courses/selectAllByTeahcerId', qs.stringify({
+                })).then(res => {
+                    this.courseslist = res.data.data
+                }).catch(error => {
+                    console.log(error)
+                })
+            },
+            getpassageslist() {
+                axios.post('../passages/selectAll', qs.stringify({
+                    courseid: this.courseid,
+                })).then(res => {
+                    this.passageslist = res.data.data
+                }).catch(error => {
+                    console.log(error)
+                })
+            },
+
+            cancel() {
+                history.go(-1)
+            },
+
+
+        }
+    });
+</script>
+
+</html>

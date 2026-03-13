@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>AI学习助手 - 学生考试分析系统</title>
+    
+    <!-- 引入样式文件 -->
+    <link href="bootstrap/css/bootstrap.css" rel="stylesheet">
+    <link href="bootstrap/css/font-awesome.css" rel="stylesheet">
+    <link href="bootstrap/css/animate.css" rel="stylesheet">
+    <link href="bootstrap/css/style.css" rel="stylesheet">
+    <link href="bootstrap/css/awesome-bootstrap-checkbox.css" rel="stylesheet">
+    
+    <style>
+        .chat-container {
+            height: calc(100vh - 150px);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            border: 1px solid #e7eaec;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+        }
+        
+        .message.user {
+            justify-content: flex-end;
+        }
+        
+        .message-content {
+            max-width: 75%;
+            padding: 10px 15px;
+            border-radius: 18px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        .user .message-content {
+            background-color: #1ab394;
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .assistant .message-content {
+            background-color: white;
+            border: 1px solid #e7eaec;
+            border-bottom-left-radius: 5px;
+        }
+        
+        .chat-input {
+            display: flex;
+            padding: 15px 0;
+        }
+        
+        .chat-input textarea {
+            flex: 1;
+            resize: none;
+            border-radius: 20px;
+            padding: 10px 15px;
+            border: 1px solid #e7eaec;
+        }
+        
+        .chat-input button {
+            margin-left: 10px;
+            border-radius: 20px;
+        }
+        
+        .typing-indicator {
+            display: none;
+            align-items: center;
+            margin: 10px 0;
+        }
+        
+        .typing-indicator span {
+            height: 8px;
+            width: 8px;
+            margin: 0 2px;
+            background-color: #1ab394;
+            border-radius: 50%;
+            display: inline-block;
+            animation: pulse 1.5s infinite ease-in-out;
+        }
+        
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        @keyframes pulse {
+            0%, 50%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            25%, 75% {
+                transform: scale(1.5);
+                opacity: 0.5;
+            }
+        }
+        
+        pre {
+            background-color: #f8f8f8;
+            border-radius: 4px;
+            padding: 10px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            margin: 10px 0;
+        }
+        
+        code {
+            font-family: Consolas, Monaco, 'Andale Mono', monospace;
+            font-size: 14px;
+            color: #333;
+        }
+        
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .markdown p {
+            margin-bottom: 0.5rem;
+        }
+        
+        .markdown ul, .markdown ol {
+            padding-left: 20px;
+        }
+    </style>
+</head>
+
+<body class="gray-bg">
+    <div class="wrapper wrapper-content animated fadeInRight">
+        <!-- 页面头部 -->
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="ibox">
+                    <div class="ibox-title">
+                        <h5>AI学习助手</h5>
+                        <div class="ibox-tools">
+                            <a class="collapse-link">
+                                <i class="fa fa-chevron-up"></i>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div class="ibox-content">
+                        <div class="toolbar">
+                            <div>
+                                <button id="clearChat" class="btn btn-white btn-sm">
+                                    <i class="fa fa-trash"></i> 清空对话
+                                </button>
+                            </div>
+                            <div>
+                                <select id="chatMode" class="form-control input-sm" style="width: auto; display: inline-block;">
+                                    <option value="general">通用模式</option>
+                                    <option value="homework">作业辅导</option>
+                                    <option value="exam">考试分析</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="chat-container">
+                            <div id="chatMessages" class="chat-messages">
+                                <!-- 消息将动态添加到这里 -->
+                                <div class="message assistant">
+                                    <div class="message-content">
+                                        <div class="markdown">
+                                            <p>你好！我是你的AI学习助手。有什么我能帮助你的吗？</p>
+                                            <p>你可以：</p>
+                                            <ul>
+                                                <li>询问任何学科的问题</li>
+                                                <li>请我解释难懂的概念</li>
+                                                <li>帮助你复习或总结知识点</li>
+                                                <li>提供学习方法建议</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="typing-indicator" id="typingIndicator">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+                            
+                            <div class="chat-input">
+                                <textarea id="userInput" class="form-control" rows="2" placeholder="输入您的问题..."></textarea>
+                                <button id="sendButton" class="btn btn-primary">
+                                    <i class="fa fa-paper-plane"></i> 发送
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 主要的脚本文件 -->
+    <script src="js/jquery.min.js"></script>
+    <script src="bootstrap/js/bootstrap.min.js"></script>
+    <script src="js/ai-config.js"></script>
+    <script src="js/ai-chat.js"></script>
+    <script src="js/marked.min.js"></script>
+    
+    <script>
+        $(document).ready(function() {
+            // 创建AI聊天实例
+            const aiChat = new AIStreamChat({
+                systemPrompt: "你是一个专业的学习助手，擅长解答学生的各类学科问题，提供学习方法建议，辅导作业和复习。请用简短清晰的语言回答问题。"
+            });
+            
+            // DOM元素
+            const chatMessages = document.getElementById('chatMessages');
+            const userInput = document.getElementById('userInput');
+            const sendButton = document.getElementById('sendButton');
+            const typingIndicator = document.getElementById('typingIndicator');
+            const clearChatButton = document.getElementById('clearChat');
+            const chatModeSelect = document.getElementById('chatMode');
+            
+            // 发送消息函数
+            function sendMessage() {
+                const message = userInput.value.trim();
+                if (!message) return;
+                
+                // 添加用户消息到聊天窗口
+                addMessage(message, 'user');
+                
+                // 清空输入框
+                userInput.value = '';
+                
+                // 显示输入指示器
+                typingIndicator.style.display = 'flex';
+                
+                // 根据模式设置系统提示
+                let systemPrompt = "你是一个专业的学习助手，擅长解答学生的各类学科问题。";
+                switch(chatModeSelect.value) {
+                    case 'homework':
+                        systemPrompt = "你是一个作业辅导助手，擅长帮助学生解决作业问题，提供思路但不直接给答案，引导学生独立思考。";
+                        break;
+                    case 'exam':
+                        systemPrompt = "你是一个考试分析助手，擅长帮助学生分析考试题目，理解知识点，提供复习建议和答题技巧。";
+                        break;
+                }
+                
+                // 发送消息到AI
+                aiChat.sendMessage(
+                    message,
+                    // 更新回调
+                    (content) => {
+                        // 更新最后一条AI消息
+                        updateLastAIMessage(content);
+                    },
+                    // 完成回调
+                    (finalContent) => {
+                        // 隐藏输入指示器
+                        typingIndicator.style.display = 'none';
+                        // 滚动到底部
+                        scrollToBottom();
+                    },
+                    // 错误回调
+                    (error) => {
+                        typingIndicator.style.display = 'none';
+                        addMessage("抱歉，发生了错误：" + error, 'assistant');
+                    }
+                );
+            }
+            
+            // 添加消息到聊天窗口
+            function addMessage(content, role) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${role}`;
+                
+                const messageContent = document.createElement('div');
+                messageContent.className = 'message-content';
+                
+                if (role === 'assistant') {
+                    // 创建一个容器来存放markdown内容
+                    const markdownDiv = document.createElement('div');
+                    markdownDiv.className = 'markdown';
+                    markdownDiv.innerHTML = marked.parse(content);
+                    messageContent.appendChild(markdownDiv);
+                } else {
+                    // 用户消息不需要markdown解析
+                    messageContent.textContent = content;
+                }
+                
+                messageDiv.appendChild(messageContent);
+                chatMessages.appendChild(messageDiv);
+                
+                // 滚动到底部
+                scrollToBottom();
+            }
+            
+            // 更新最后一条AI消息
+            function updateLastAIMessage(content) {
+                // 检查是否已有AI消息在输入指示器之前
+                let lastMessage = null;
+                const messages = chatMessages.querySelectorAll('.message.assistant');
+                if (messages.length > 0) {
+                    lastMessage = messages[messages.length - 1];
+                    const markdownDiv = lastMessage.querySelector('.markdown');
+                    if (markdownDiv) {
+                        markdownDiv.innerHTML = marked.parse(content);
+                        scrollToBottom();
+                        return;
+                    }
+                }
+                
+                // 如果没有找到最后的AI消息，创建一个新的
+                addMessage(content, 'assistant');
+            }
+            
+            // 滚动到底部
+            function scrollToBottom() {
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+            
+            // 事件监听器
+            sendButton.addEventListener('click', sendMessage);
+            
+            userInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+            
+            clearChatButton.addEventListener('click', function() {
+                // 清空聊天历史
+                aiChat.clearHistory();
+                chatMessages.innerHTML = '';
+                // 添加欢迎消息
+                addMessage("你好！我是你的AI学习助手。有什么我能帮助你的吗？\n\n你可以：\n- 询问任何学科的问题\n- 请我解释难懂的概念\n- 帮助你复习或总结知识点\n- 提供学习方法建议", 'assistant');
+            });
+            
+            // 初始化高度
+            adjustTextareaHeight();
+            
+            // 调整文本框高度
+            function adjustTextareaHeight() {
+                userInput.style.height = 'auto';
+                userInput.style.height = (userInput.scrollHeight) + 'px';
+            }
+            
+            userInput.addEventListener('input', adjustTextareaHeight);
+        });
+    </script>
+</body>
+</html> 

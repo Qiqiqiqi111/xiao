@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <meta charset="utf-8">
+    <meta name="author" content="order by dede58.com"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="renderer" content="webkit">
+
+    <title>后台管理系统</title>
+    <meta name="keywords" content="H+后台主题,后台bootstrap框架,会员中心主题,后台HTML,响应式后台">
+    <meta name="description" content="H+是一个完全响应式，基于Bootstrap3最新版本开发的扁平化主题，她采用了主流的左右两栏式布局，使用了Html5+CSS3等现代技术">
+
+    <link href="css/bootstrap.min.css?v=3.4.0" rel="stylesheet">
+    <link href="font-awesome/css/font-awesome.css?v=4.3.0" rel="stylesheet">
+    <link href="css/plugins/iCheck/custom.css" rel="stylesheet">
+    <link href="css/animate.css" rel="stylesheet">
+    <link href="css/style.css?v=2.2.0" rel="stylesheet">
+    <link rel="stylesheet" href="../layui/css/layui.css"  media="all">
+
+    <script src="js/jquery-2.1.1.min.js"></script>
+    <script type="text/javascript" src="../axios/vue.js"></script>
+    <script type="text/javascript" src="../axios/getUrlParams.js"></script>
+    <script type="text/javascript" src="../axios/axios.min.js"></script>
+    <script type="text/javascript" src="../axios/qs.js"></script>
+    <script type="text/javascript" src="../layer/layer.js"></script>
+    <script src="../layui/layui.js" charset="utf-8"></script>
+</head>
+
+<body bgcolor="transparent" style='background:transparent'>
+<div class="col-lg-12" id="app">
+    <div class="ibox float-e-margins">
+
+        <div class="ibox-content">
+            <div class="row">
+                <div class="col-sm-3">
+                    <div class="input-group">
+                        <button type="button" class="btn btn-sm btn-primary" @click="back()"> 返回</button> </span>
+                    </div>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead>
+                    <tr>
+
+                        <!--<th></th>-->
+                        <th>解答</th>
+                        <th>老师回复</th>
+                        <th>答题学生</th>
+                        <th>操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr v-for="jbtimudt in jbtimudtlist">
+                        <!--<td>-->
+                            <!--<input type="checkbox" checked class="i-checks" name="input[]">-->
+                        <!--</td>-->
+                        <td v-html="jbtimudt.note"></td>
+                        <td>{{jbtimudt.reply}}</td>
+                        <td>{{jbtimudt.member.tname}}</td>
+                        <td>
+                            <button class="btn btn-xs btn-primary" v-if="jbtimudt.reply==''" type="button" @click="piyue(jbtimudt.id)">批阅</button>
+                            <button class="btn btn-xs btn-danger" type="button" @click="del(jbtimudt.id)"><i class="fa fa-bitbucket"></i> 删除</button>
+                        </td>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="9">
+                            <div id="laypage" style="text-align:center"></div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</div>
+</body>
+<!-- Mainly scripts -->
+<script src="js/bootstrap.min.js?v=3.4.0"></script>
+<script src="js/plugins/metisMenu/jquery.metisMenu.js"></script>
+<script src="js/plugins/slimscroll/jquery.slimscroll.min.js"></script>
+
+<!-- Peity -->
+<script src="js/plugins/peity/jquery.peity.min.js"></script>
+
+<!-- Custom and plugin javascript -->
+<script src="js/hplus.js?v=2.2.0"></script>
+<script src="js/plugins/pace/pace.min.js"></script>
+
+<!-- iCheck -->
+<script src="js/plugins/iCheck/icheck.min.js"></script>
+
+<!-- Peity -->
+<script src="js/demo/peity-demo.js"></script>
+
+<script>
+    $(document).ready(function () {
+        $('.i-checks').iCheck({
+            checkboxClass: 'icheckbox_square-green',
+            radioClass: 'iradio_square-green',
+        });
+    });
+</script>
+
+<script type="text/javascript">
+    var qs = Qs
+    var courseid = UrlParam.paramValues("courseid")==null?0:UrlParam.paramValues("courseid").toString()
+    var jbtmid = UrlParam.paramValues("jbtmid")==null?0:UrlParam.paramValues("jbtmid").toString()
+
+    let vm = new Vue({
+        el: "#app",
+        data: { //函数对象：用来接收数据(数据承载模型)
+            jbtmid:jbtmid,
+            courseid:courseid,
+            jbtimudtlist: [],
+            title:'',
+            pageNum: 1, //设置首页页码
+            pageSize: 10,  //设置一页显示的条数
+            total: 0,    //总条数
+            pages: 1 //一共多少页
+        },
+        methods: {
+            add: function () {
+                location.href="jbtimuadd.html?courseid="+this.courseid
+            },
+
+            edit: function(id){
+                location.href="jbtimuedit.html?id="+id
+            },
+            toAuthorize: function(roleid){
+                location.href="permissionslist.html?roleid="+roleid
+            },
+            xsdt(jbtmid){
+                location.href="jbtimudtlist.html?jbtmid="+jbtmid
+            },
+            back(){
+                location.href="jbtimulist.html?courseid="+this.courseid
+            },
+            piyue(id){
+                var index = layer.open({
+                    title: "批阅",
+                    type: 2,
+                    area: ['600px', '500px'],
+                    maxmin: true,
+                    content: "jbtimudtpiyue.html?id=" + id+"&courseid="+courseid+"&jbtmid="+jbtmid
+                })
+
+            },
+            del: function (id) {
+                axios.post('../jbtimudt/delete', qs.stringify({
+                    id: id,
+                })).then(response => {
+                    vm.getData()
+                }).catch(error => {
+                    console.log(error)
+                })
+            },
+            getData: function () {
+                axios.post('../jbtimudt/selectPage',qs.stringify({
+                    jbtmid:this.jbtmid,
+                    start: this.pageNum,
+                    limit: this.pageSize
+                })).then(res => {
+                    console.log(res.data)
+                    this.jbtimudtlist = res.data.data.content;
+                    this.total = res.data.data.totalSize;  //设置总条数
+                    this.pages = res.data.data.totalPages;
+                    if (this.pageNum == 1) {
+                        this.showPage();
+                    }
+                }).catch(error => {
+                    console.log(error);
+                })
+            },
+            showPage: function () {
+                layui.use('laypage', function () {
+                    let laypage = layui.laypage;
+                    //执行一个laypage实例
+                    laypage.render({
+                        elem: 'laypage',  //注意laypage是 ID，不用加 # 号
+                        count: vm.total, //数据总数，从服务端得到
+                        limit: vm.pageSize,   //每页条数设置
+                        limits: [10, 20, 30],			//可选每页显示条数
+                        curr: 1,                      //起始页
+                        groups: 3,                     //连续页码个数
+                        prev: '上一页',               //上一页文本
+                        next: '下一页',                //下一页文本
+                        first: 1,                    //首页文本
+                        last: vm.pages,                   //尾页文本
+                        layout: ['prev', 'page', 'next', 'limit', 'refresh', 'skip'],
+                        jump: function (obj, first) {  //触发分页后的回调
+                            //obj包含了当前分页的所有参数，第一次加载first为true
+                            console.log(obj.curr); //得到当前页，以便向服务端请求对应页的数据。
+                            console.log(obj.limit); //得到每页显示的条数
+                            vm.pageNum = obj.curr;  //改变当前页码
+                            vm.pageSize = obj.limit;
+                            //首次不执行，一定要加此判断，否则初始时会无限刷新
+                            if (!first) {
+                                vm.getData();  //加载数据
+                            }
+                        }
+                    });
+                });
+            }
+        },
+
+        created: function () {
+            this.getData();
+        },
+
+    });
+</script>
+</html>

@@ -1,0 +1,10 @@
+<component name="ArtifactManager">
+  <artifact type="javafx" name="stucjfxrxfzsys">
+    <output-path>$PROJECT_DIR$/out/artifacts/stucjfxrxfzsys</output-path>
+    <root id="root">
+      <element id="archive" name="stucjfxrxfzsys.jar">
+        <element id="module-output" name="stucjfxrxfzsys" />
+      </element>
+    </root>
+  </artifact>
+</component>
